@@ -1,6 +1,6 @@
 import { createStore } from 'zustand/vanilla';
 import { useStore } from 'zustand';
-import { CONNECTION_STATUS, ROLES } from '../../shared/events.js';
+import { CONNECTION_STATUS, ROLES, VOICE_SIGNALING_MODE } from '../../shared/events.js';
 import { normalizeOwnerRole, sanitizeCombat } from '../../shared/combat.js';
 import { canvasStore } from '../canvas/canvasStore.js';
 import { parseTimestampMs } from '../ui/chatTimeline.js';
@@ -167,6 +167,16 @@ export const sessionStore = createStore((set) => ({
   session: null,
   currentUser: null,
   participants: [],
+  sessionEndedReason: null,
+  voiceSignalingMode: VOICE_SIGNALING_MODE.LOCAL,
+  internetBridge: {
+    enabled: true,
+    status: 'offline', // 'offline' | 'connecting' | 'ready' | 'error'
+    error: null,
+    peerId: null,
+    code: null,
+    peerCount: 0,
+  },
 
   // Board state (existing)
   map: null,
@@ -195,6 +205,27 @@ export const sessionStore = createStore((set) => ({
 
   setConnection: (connection, connectionError = null) =>
     set({ connection, connectionError }),
+
+  setSessionEnded: (reason) =>
+    set({ sessionEndedReason: reason || 'Host ended the session.' }),
+
+  clearSessionEnded: () => set({ sessionEndedReason: null }),
+
+  setVoiceSignalingMode: (voiceSignalingMode) =>
+    set({
+      voiceSignalingMode:
+        voiceSignalingMode === VOICE_SIGNALING_MODE.INTERNET
+          ? VOICE_SIGNALING_MODE.INTERNET
+          : VOICE_SIGNALING_MODE.LOCAL,
+    }),
+
+  setInternetBridge: (patch = {}) =>
+    set((state) => ({
+      internetBridge: {
+        ...state.internetBridge,
+        ...patch,
+      },
+    })),
 
   setServerInfo: (serverInfo) =>
     set({
@@ -235,6 +266,10 @@ export const sessionStore = createStore((set) => ({
         isHost: Boolean(isHost || welcome.role === ROLES.DM),
       },
       participants: Array.isArray(welcome.participants) ? welcome.participants : [],
+      voiceSignalingMode:
+        welcome.serverStatus?.voiceSignalingMode === VOICE_SIGNALING_MODE.INTERNET
+          ? VOICE_SIGNALING_MODE.INTERNET
+          : VOICE_SIGNALING_MODE.LOCAL,
     }));
   },
 
@@ -266,14 +301,23 @@ export const sessionStore = createStore((set) => ({
     })),
 
   resetSession: () =>
-    set({
+    set((state) => ({
       session: null,
       currentUser: null,
       participants: [],
       connectionError: null,
       sessionJoinedAt: null,
       remoteRulers: {},
-    }),
+      voiceSignalingMode: VOICE_SIGNALING_MODE.LOCAL,
+      internetBridge: {
+        ...state.internetBridge,
+        status: 'offline',
+        error: null,
+        peerId: null,
+        code: null,
+        peerCount: 0,
+      },
+    })),
 
   // Board actions (existing)
   setMap: (map) => set({ map: map ?? null }),

@@ -78,7 +78,7 @@ describe('SQLite campaign persistence, preset removal & private user notes', () 
       env.cleanup();
     });
 
-    // Simulate an older DB before migration 011 existed
+    // Simulate an older DB before migration 012 existed
     db.exec(`
       INSERT INTO campaigns (name, campaign_key) VALUES ('First Campaign', 'first');
       INSERT INTO campaigns (name, campaign_key) VALUES ('The Sunken Coast', 'salt');
@@ -94,10 +94,10 @@ describe('SQLite campaign persistence, preset removal & private user notes', () 
       keeper.id,
     );
     const migSql = fs.readFileSync(
-      path.resolve('database/migrations/011_campaigns_and_notes.sql'),
+      path.resolve('database/migrations/012_campaigns_and_notes.sql'),
       'utf8',
     );
-    // Run the cleanup statements from migration 011 directly to verify FK-safe deletion
+    // Run the cleanup statements from migration 012 directly to verify FK-safe deletion
     const cleanupOnly = migSql
       .split(';')
       .filter((s) => /UPDATE campaigns|DELETE FROM campaigns/i.test(s))
