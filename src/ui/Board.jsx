@@ -5,10 +5,13 @@ import {
   MIN_GRID_SIZE,
 } from '../../shared/events.js';
 import {
+  clearAoeShapes,
   connect,
   createToken,
+  deleteAoeShape,
   deleteToken,
   disconnect,
+  emitViewSync,
   resolveAssetUrl,
   retryConnection,
   selectSceneMap,
@@ -18,6 +21,7 @@ import {
 import { sessionStore, useSession } from '../store/sessionStore.js';
 import { assetStore } from '../store/assetStore.js';
 import { canvasStore, useCanvas } from '../canvas/canvasStore.js';
+import { historyStore, useHistory } from '../canvas/historyStore.js';
 import {
   MAX_SCALE,
   fitViewport,
@@ -30,7 +34,8 @@ import { party } from './fixtures.js';
 import ToolIcon from './ToolIcon.jsx';
 import HpRing from './HpRing.jsx';
 import { applyCombatHpChange, canViewTokenHp } from '../../shared/combat.js';
-import { RULER_MODES } from '../../shared/ruler.js';
+import { AOE_SHAPES } from '../../shared/aoe.js';
+import { RULER_MODE_INFO } from '../../shared/ruler.js';
 import { useUploadedCategoryAssetEntries } from './AssetsPanel.jsx';
 import { IconButton } from './Primitives.jsx';
 import VoiceCallToolbar from './VoiceCallToolbar.jsx';
@@ -58,6 +63,7 @@ export default function Board({
   soundboardId,
   assetTrayCategory = null,
   assetManagerOpen = false,
+  onCloseChat,
   onAction,
   onToggleAssetTray,
   onOpenAssetManager,
@@ -75,6 +81,7 @@ export default function Board({
   const [ownerMenuOpen, setOwnerMenuOpen] = useState(false);
   const [propertyMenuOpen, setPropertyMenuOpen] = useState(false);
   const [propertyMenuTab, setPropertyMenuTab] = useState('combat');
+  const [viewSyncedFeedback, setViewSyncedFeedback] = useState(false);
 
   const connection = useSession((s) => s.connection);
   const connectionError = useSession((s) => s.connectionError);
@@ -97,7 +104,12 @@ export default function Board({
   const selectTool = useCanvas((s) => s.selectTool);
   const rulerMode = useCanvas((s) => s.rulerMode);
   const rulerShareWithTable = useCanvas((s) => s.rulerShareWithTable);
+  const measureTokenDrag = useCanvas((s) => s.measureTokenDrag);
+  const aoeToolShape = useCanvas((s) => s.aoeToolShape);
+  const aoeShapes = useCanvas((s) => s.aoeShapes);
+  const selectedAoeId = useCanvas((s) => s.selectedAoeId);
   const playerVisionPreview = useCanvas((s) => s.playerVisionPreview);
+  const historyToast = useHistory((s) => s.toast);
 
   const trayEntries = useUploadedCategoryAssetEntries(assetTrayCategory || 'Scenes');
   const lightSyncTimersRef = useRef(new Map());
@@ -174,6 +186,11 @@ export default function Board({
       rotation: tokenRot,
     };
     const updatedToken = { ...token, light: updatedLight };
+    historyStore.getState().push({
+      type: 'token:update',
+      label: 'token light',
+      updates: [{ id: token.id, before: { light: token.light ?? null }, after: { light: updatedLight } }],
+    });
     sessionStore.getState().upsertToken(updatedToken);
     updateToken(token.id, { light: updatedLight });
     if (!hasLight) {
@@ -215,6 +232,17 @@ export default function Board({
       ...(token.combat?.hpHidden ? { hpHidden: true } : {}),
     };
     const updatedToken = { ...token, combat: nextCombat };
+    historyStore.getState().push({
+      type: 'token:update',
+      label: 'combat state',
+      updates: [
+        {
+          id: token.id,
+          before: { combat: token.combat ? buildCombatWirePayload(token, token.combat) : null },
+          after: { combat: buildCombatWirePayload(token, nextCombat) },
+        },
+      ],
+    });
     sessionStore.getState().upsertToken(updatedToken);
     updateToken(token.id, { combat: buildCombatWirePayload(token, nextCombat) });
     if (!wasInCombat) {
@@ -434,15 +462,34 @@ export default function Board({
     const ids = [...canvasStore.getState().selectedIds];
     if (ids.length === 0) return;
     const currentTokens = sessionStore.getState().tokens;
-    const deletable = ids.filter((id) => !currentTokens[id]?.locked);
-    if (deletable.length === 0) return;
-    const remaining = ids.filter((id) => !deletable.includes(id));
+    const deletableTokens = ids
+      .map((id) => currentTokens[id])
+      .filter((t) => t && !t.locked);
+    if (deletableTokens.length === 0) return;
+    const deletableIds = deletableTokens.map((t) => t.id);
+    const remaining = ids.filter((id) => !deletableIds.includes(id));
     canvasStore.getState().setSelection(remaining);
-    await Promise.all(deletable.map((id) => deleteToken(id)));
+    historyStore.getState().push({
+      type: 'token:delete',
+      label: deletableTokens.length > 1 ? 'token deletes' : 'token delete',
+      tokens: deletableTokens,
+    });
+    await Promise.all(deletableIds.map((id) => deleteToken(id)));
   }
 
   async function handleToggleLock() {
     const next = !allSelectedLocked;
+    if (selectedTokens.length > 0) {
+      historyStore.getState().push({
+        type: 'token:update',
+        label: next ? 'lock' : 'unlock',
+        updates: selectedTokens.map((token) => ({
+          id: token.id,
+          before: { locked: Boolean(token.locked) },
+          after: { locked: next },
+        })),
+      });
+    }
     await Promise.all(
       selectedTokens.map((token) => updateToken(token.id, { locked: next })),
     );
@@ -451,6 +498,17 @@ export default function Board({
   async function handleToggleSingleLock(token) {
     if (!token) return;
     const next = !token.locked;
+    historyStore.getState().push({
+      type: 'token:update',
+      label: next ? 'lock' : 'unlock',
+      updates: [
+        {
+          id: token.id,
+          before: { locked: Boolean(token.locked) },
+          after: { locked: next },
+        },
+      ],
+    });
     sessionStore.getState().upsertToken({ ...token, locked: next });
     await updateToken(token.id, { locked: next });
   }
@@ -460,6 +518,19 @@ export default function Board({
     if (!singleSelectedToken) return;
     const clean = renameDraft.trim();
     if (!clean) return;
+    if (clean !== singleSelectedToken.label) {
+      historyStore.getState().push({
+        type: 'token:update',
+        label: 'token rename',
+        updates: [
+          {
+            id: singleSelectedToken.id,
+            before: { label: singleSelectedToken.label },
+            after: { label: clean },
+          },
+        ],
+      });
+    }
     await updateToken(singleSelectedToken.id, { label: clean });
     setRenamingTokenId(null);
   }
@@ -679,8 +750,14 @@ export default function Board({
     };
 
     const res = await createToken(tokenPayload);
-    // Guarantee optimistic local visibility on canvas if server ack is delayed or offline
-    if (!res?.ok || !res?.token) {
+    if (res?.ok && res?.token) {
+      historyStore.getState().push({
+        type: 'token:create',
+        label: isMapAsset ? 'map placement' : 'token placement',
+        token: res.token,
+      });
+    } else {
+      // Guarantee optimistic local visibility on canvas if server ack is delayed or offline
       const localToken = {
         id: `tok_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`,
         mapId: map?.id ?? 1,
@@ -696,6 +773,11 @@ export default function Board({
         height: placedH ?? null,
       };
       sessionStore.getState().upsertToken(localToken);
+      historyStore.getState().push({
+        type: 'token:create',
+        label: isMapAsset ? 'map placement' : 'token placement',
+        token: localToken,
+      });
     }
   }
 
@@ -724,6 +806,61 @@ export default function Board({
         .catch((e) => setError(e.message));
   }, [displayName, userId, role, hostUrl, campaignId, campaignName]);
 
+  // Right-side Utilities panel exclusivity (#7): opening Chat closes Grid Settings, Ruler & AOE popovers.
+  useEffect(() => {
+    if (!chatOpen) return;
+    setGridMenuOpen(false);
+    const currentTool = canvasStore.getState().selectTool;
+    if (currentTool === 'ruler' || currentTool === 'aoe') {
+      canvasStore.getState().setSelectTool('select');
+    }
+  }, [chatOpen]);
+
+  // Close other right-side popovers whenever Grid Settings opens, or sync timer cleanup
+  const viewSyncTimerRef = useRef(null);
+  useEffect(() => {
+    return () => {
+      if (viewSyncTimerRef.current) {
+        clearTimeout(viewSyncTimerRef.current);
+        viewSyncTimerRef.current = null;
+      }
+    };
+  }, []);
+
+  async function handleSyncViewToPlayers() {
+    if (!isDM) return;
+    const { viewport: vp, viewportSize: vs } = canvasStore.getState();
+    const viewW = vs.width || size.width;
+    const viewH = vs.height || size.height;
+    if (!viewW || !viewH) return;
+    const centerX = (viewW / 2 - vp.x) / vp.scale;
+    const centerY = (viewH / 2 - vp.y) / vp.scale;
+    const res = await emitViewSync({ centerX, centerY, scale: vp.scale });
+    if (res?.ok) {
+      setViewSyncedFeedback(true);
+      if (viewSyncTimerRef.current) clearTimeout(viewSyncTimerRef.current);
+      viewSyncTimerRef.current = setTimeout(() => {
+        viewSyncTimerRef.current = null;
+        setViewSyncedFeedback(false);
+      }, 1600);
+    }
+  }
+
+  function handleClearAoeShapes() {
+    const mineOnly = !isDM;
+    const removed = mineOnly
+      ? aoeShapes.filter((s) => !s.ownerId || s.ownerId === myParticipantId)
+      : [...aoeShapes];
+    if (removed.length > 0) {
+      historyStore.getState().push({
+        type: 'aoe:clear',
+        label: 'clear AOE shapes',
+        shapes: removed,
+      });
+    }
+    void clearAoeShapes({ mineOnly });
+  }
+
   const activeMapStates = {
     players: playersOpen,
     dice: diceOpen,
@@ -746,7 +883,27 @@ export default function Board({
         y: singleSelectedToken.y,
       })
     : null;
-  const tokenRadiusPx = Math.max(8, grid / 2 - 4) * viewport.scale;
+  const isSelectedObjSprite = Boolean(
+    singleSelectedToken &&
+      !singleSelectedToken.isMap &&
+      (singleSelectedToken.category === 'props' ||
+        singleSelectedToken.category === 'attachments'),
+  );
+  const selectedCharCells =
+    singleSelectedToken && !singleSelectedToken.isMap && !isSelectedObjSprite
+      ? Math.max(
+          1,
+          Math.min(8, Math.round((singleSelectedToken.width || grid) / grid)),
+        )
+      : 1;
+  const tokenRadiusPx = isSelectedObjSprite
+    ? (Math.max(
+        singleSelectedToken.width || grid,
+        singleSelectedToken.height || grid,
+      ) /
+        2) *
+      viewport.scale
+    : Math.max(8, (selectedCharCells * grid) / 2 - 4) * viewport.scale;
 
   const effectiveDirection = singleSelectedToken
     ? draggingRotations[singleSelectedToken.id] ??
@@ -772,7 +929,13 @@ export default function Board({
     ? Math.max(16, Math.min(Math.max(16, size.height - MENU_H - 16), tokenScreenPos.y - 72))
     : 0;
 
-  // Position popup bar cleanly away from 12 o'clock rotate icon AND away from downward (6 o'clock) vision cones
+  // Position popup bar at bottom by default; move to the side whenever a character token has a hovering display name OR downward vision cone.
+  const hasDisplayName = Boolean(
+    singleSelectedToken &&
+      !singleSelectedToken.isMap &&
+      !isSelectedObjSprite &&
+      String(singleSelectedToken.label || '').trim().length > 0,
+  );
   const isPointingDown =
     Boolean(singleSelectedToken && !singleSelectedToken.isMap) &&
     normalizedDirection >= 45 &&
@@ -789,8 +952,8 @@ export default function Board({
         64,
         Math.min(size.height - 88, tokenScreenPos.y + mapHalfHPx + 14),
       );
-    } else if (isPointingDown) {
-      const sideGap = Math.max(tokenRadiusPx + 18, 42);
+    } else if (hasDisplayName || isPointingDown) {
+      const sideGap = Math.max(tokenRadiusPx + 20, 44);
       const placeLeft = lightMenuFitsRight && tokenScreenPos.x > 190;
       popupPlacementClass = placeLeft ? 'side-left' : 'side-right';
       popupLeft = placeLeft
@@ -1587,7 +1750,19 @@ export default function Board({
               className="danger-btn"
               label="Clear All Fog & Doors"
               title="Clear All Fog & Doors"
-              onClick={() => canvasStore.getState().clearFog()}
+              onClick={() => {
+                const store = canvasStore.getState();
+                const before = { fogShapes: store.fogShapes, walls: store.walls };
+                if (before.fogShapes.length > 0 || before.walls.length > 0) {
+                  historyStore.getState().push({
+                    type: 'fog:change',
+                    label: 'clear fog',
+                    before,
+                    after: { fogShapes: [], walls: [] },
+                  });
+                }
+                store.clearFog();
+              }}
             >
               <ToolIcon name="trash" />
             </IconButton>
@@ -1657,7 +1832,16 @@ export default function Board({
           label="Text chat"
           aria-pressed={chatOpen}
           aria-expanded={chatOpen}
-          onClick={() => onAction('chat')}
+          onClick={() => {
+            if (!chatOpen) {
+              setGridMenuOpen(false);
+              const curTool = canvasStore.getState().selectTool;
+              if (curTool === 'ruler' || curTool === 'aoe') {
+                canvasStore.getState().setSelectTool('select');
+              }
+            }
+            onAction('chat');
+          }}
         >
           <ToolIcon name="chat" />
         </IconButton>
@@ -1666,6 +1850,8 @@ export default function Board({
           title="Ruler — drag to measure (Space or Right-click to add waypoint)"
           aria-pressed={!fogTool && selectTool === 'ruler'}
           onClick={() => {
+            onCloseChat?.();
+            setGridMenuOpen(false);
             canvasStore.getState().setFogTool(null);
             canvasStore
               .getState()
@@ -1676,7 +1862,25 @@ export default function Board({
         >
           <ToolIcon name="ruler" />
         </IconButton>
-        {isDM ? (
+        <IconButton
+          label="AOE shapes"
+          title="AOE Shapes — Cone, Square, and Circle"
+          aria-pressed={!fogTool && selectTool === 'aoe'}
+          aria-expanded={!fogTool && selectTool === 'aoe'}
+          onClick={() => {
+            onCloseChat?.();
+            setGridMenuOpen(false);
+            canvasStore.getState().setFogTool(null);
+            canvasStore
+              .getState()
+              .setSelectTool(
+                !fogTool && selectTool === 'aoe' ? 'select' : 'aoe',
+              );
+          }}
+        >
+          <ToolIcon name="aoe" />
+        </IconButton>
+        {isDM && (
           <IconButton
             label="Fog of War"
             title="Fog of War, Walls & Doors"
@@ -1686,22 +1890,30 @@ export default function Board({
           >
             <ToolIcon name="fog" />
           </IconButton>
-        ) : (
-          <IconButton label="Draw — unavailable" disabled>
-            <ToolIcon name="draw" />
-          </IconButton>
         )}
         <span className="toolbar-divider" />
         <IconButton
           label="Grid settings"
           title={
             isDM
-              ? 'Grid visibility, canvas theme & cell size'
+              ? 'Grid visibility, canvas theme, cell size & view sync'
               : 'Grid visibility & canvas theme'
           }
           aria-pressed={gridOn || gridMenuOpen}
           aria-expanded={gridMenuOpen}
-          onClick={() => setGridMenuOpen((v) => !v)}
+          onClick={() => {
+            setGridMenuOpen((v) => {
+              const next = !v;
+              if (next) {
+                onCloseChat?.();
+                const curTool = canvasStore.getState().selectTool;
+                if (curTool === 'ruler' || curTool === 'aoe') {
+                  canvasStore.getState().setSelectTool('select');
+                }
+              }
+              return next;
+            });
+          }}
         >
           <ToolIcon name="grid" />
         </IconButton>
@@ -1784,22 +1996,39 @@ export default function Board({
             </button>
           </div>
           <div className="ruler-mode-group" role="group" aria-label="Distance rule">
-            {[
-              { id: RULER_MODES.CHEBYSHEV, label: '5e' },
-              { id: RULER_MODES.ALTERNATING, label: '5/10' },
-              { id: RULER_MODES.EUCLIDEAN, label: 'Direct' },
-              { id: RULER_MODES.MANHATTAN, label: 'Grid' },
-            ].map((opt) => (
+            {RULER_MODE_INFO.map((opt) => (
               <button
                 key={opt.id}
                 type="button"
                 className={rulerMode === opt.id ? 'active' : ''}
                 aria-pressed={rulerMode === opt.id}
+                title={opt.title}
                 onClick={() => canvasStore.getState().setRulerMode(opt.id)}
               >
                 {opt.label}
               </button>
             ))}
+          </div>
+          <p className="ruler-mode-desc">
+            {(
+              RULER_MODE_INFO.find((m) => m.id === rulerMode) ||
+              RULER_MODE_INFO[0]
+            ).description}
+          </p>
+          <div className="grid-settings-row">
+            <span title="Measure the full path (including turns) whenever you drag a token">
+              Measure token path
+            </span>
+            <button
+              type="button"
+              className={`grid-toggle-btn ${measureTokenDrag ? 'active' : ''}`}
+              aria-pressed={measureTokenDrag}
+              onClick={() =>
+                canvasStore.getState().setMeasureTokenDrag(!measureTokenDrag)
+              }
+            >
+              {measureTokenDrag ? 'On' : 'Off'}
+            </button>
           </div>
           {isDM && (
             <div className="grid-settings-row">
@@ -1821,6 +2050,83 @@ export default function Board({
           <p className="ruler-hint">
             Drag to measure. Press Space or Right-click to drop a waypoint; Alt
             bypasses snap.
+          </p>
+        </div>
+      )}
+      {!fogTool && selectTool === 'aoe' && (
+        <div
+          className="aoe-settings-popover"
+          role="dialog"
+          aria-label="AOE Shapes"
+          onMouseDown={(e) => e.stopPropagation()}
+          onClick={(e) => e.stopPropagation()}
+        >
+          <div className="grid-settings-header">
+            <strong>AOE Shapes</strong>
+            <button
+              type="button"
+              className="close-menu-btn"
+              aria-label="Close AOE tool"
+              onClick={() => canvasStore.getState().setSelectTool('select')}
+            >
+              ×
+            </button>
+          </div>
+          <div className="aoe-shape-group" role="group" aria-label="AOE shape type">
+            {[
+              { id: AOE_SHAPES.CONE, label: 'Cone', icon: 'cone' },
+              { id: AOE_SHAPES.SQUARE, label: 'Square', icon: 'rect' },
+              { id: AOE_SHAPES.CIRCLE, label: 'Circle', icon: 'circle' },
+            ].map((item) => (
+              <button
+                key={item.id}
+                type="button"
+                className={aoeToolShape === item.id ? 'active' : ''}
+                aria-pressed={aoeToolShape === item.id}
+                onClick={() => canvasStore.getState().setAoeToolShape(item.id)}
+              >
+                <ToolIcon name={item.icon} />
+                <span>{item.label}</span>
+              </button>
+            ))}
+          </div>
+          {(selectedAoeId || aoeShapes.length > 0) && (
+            <div className="aoe-actions-row">
+              {selectedAoeId && (
+                <button
+                  type="button"
+                  className="danger-btn"
+                  onClick={() => {
+                    const targetShape = aoeShapes.find(
+                      (s) => s.id === selectedAoeId,
+                    );
+                    if (targetShape) {
+                      historyStore.getState().push({
+                        type: 'aoe:delete',
+                        label: 'AOE shape',
+                        shape: targetShape,
+                      });
+                    }
+                    void deleteAoeShape(selectedAoeId);
+                  }}
+                >
+                  Delete Selected
+                </button>
+              )}
+              {aoeShapes.length > 0 && (
+                <button
+                  type="button"
+                  className="danger-btn"
+                  onClick={handleClearAoeShapes}
+                >
+                  {isDM ? `Clear All (${aoeShapes.length})` : 'Clear Mine'}
+                </button>
+              )}
+            </div>
+          )}
+          <p className="ruler-hint">
+            Click and drag on the map to size and aim. Covered cells shade grey.
+            Switch to Select to move or resize placed shapes.
           </p>
         </div>
       )}
@@ -1927,6 +2233,19 @@ export default function Board({
                   }
                 >
                   +
+                </button>
+              </div>
+              <div className="grid-sync-view-section">
+                <button
+                  type="button"
+                  className={`grid-sync-view-btn ${viewSyncedFeedback ? 'synced' : ''}`}
+                  title="Snap every connected player's camera once to match your current view & zoom"
+                  onClick={() => void handleSyncViewToPlayers()}
+                >
+                  <ToolIcon name="syncView" />
+                  <span>
+                    {viewSyncedFeedback ? 'Synced to Players!' : 'Sync View to Players'}
+                  </span>
                 </button>
               </div>
             </div>
@@ -2039,6 +2358,11 @@ export default function Board({
           ? '5 ft / square'
           : `5 ft / square · sync ${Math.round(latency)} ms`}
       </span>
+      {historyToast && (
+        <div className="canvas-toast" role="status" aria-live="polite">
+          {historyToast.message}
+        </div>
+      )}
     </section>
   );
 }

@@ -21,6 +21,8 @@ export default function ToolIcon({ name }) {
     Attachments: 'M8 14l7-7a3 3 0 0 1 4 4L9 21a5 5 0 0 1-7-7L14 2',
     select: 'M5 3l14 10-7 1-3 7z',
     ruler: 'M4 16L16 4l5 5L9 21z M9 11l3 3 M13 7l3 3',
+    aoe: 'M12 12m-3 0a3 3 0 1 0 6 0a3 3 0 1 0 -6 0 M12 12m-8 0a8 8 0 1 0 16 0a8 8 0 1 0 -16 0 M12 2v3 M12 19v3 M2 12h3 M19 12h3',
+    syncView: 'M2 12s3.5-6 10-6 10 6 10 6-3.5 6-10 6-10-6-10-6z M12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6 M18 3h3v3 M21 3l-4 4',
     draw: 'M4 20l1-6L16 3l5 5L10 19z',
     grid: 'M3 3h18v18H3z M9 3v18 M15 3v18 M3 9h18 M3 15h18',
     snap: 'M6 4v8a6 6 0 0 0 12 0V4 M6 9h4 M14 9h4',

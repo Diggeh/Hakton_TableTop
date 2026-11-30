@@ -1,10 +1,21 @@
 import { memo, useCallback, useEffect, useRef, useState } from 'react';
 import { Circle, Group, Image as KonvaImage, Line, Path, Rect, Text } from 'react-konva';
 import { DEFAULT_GRID_SIZE } from '../../shared/events.js';
+import {
+  appendTokenPathPoint,
+  pinTokenPathWaypoint,
+} from '../../shared/ruler.js';
 import { sessionStore, useSession } from '../store/sessionStore.js';
 import { canvasStore, useCanvas } from './canvasStore.js';
-import { emitTokenMove, resolveAssetUrl, updateToken } from '../net/socket.js';
-import { screenToMap, snapPoint } from './viewport.js';
+import { historyStore } from './historyStore.js';
+import {
+  emitRulerClear,
+  emitRulerUpdate,
+  emitTokenMove,
+  resolveAssetUrl,
+  updateToken,
+} from '../net/socket.js';
+import { screenToMap, snapTokenPoint } from './viewport.js';
 import { getAllCollisionWalls, resolveTokenMoveWithWalls } from './fogVision.js';
 import { useCanvasImage } from './useCanvasImage.js';
 
@@ -60,9 +71,20 @@ const RESIZE_HANDLES = [
   { id: 'w', hx: -1, hy: 0, cursor: 'ew-resize' },
 ];
 
+function getTokenInitials(label) {
+  const clean = String(label || '').trim();
+  if (!clean) return '?';
+  const words = clean.split(/\s+/).filter(Boolean);
+  if (words.length >= 2) {
+    return `${words[0][0]}${words[1][0]}`.toUpperCase();
+  }
+  return clean.slice(0, 2).toUpperCase();
+}
+
 const TokenNode = memo(function TokenNode({
   token,
   grid,
+  viewportScale = 1,
   selected,
   draggable,
   canTransform,
@@ -116,8 +138,18 @@ const TokenNode = memo(function TokenNode({
     [registerNode, token.id],
   );
 
-  const radius = Math.max(8, grid / 2 - 4);
-  const fontSize = Math.max(9, Math.round(grid * 0.2));
+  const charCells =
+    !token.isMap && !isObjectSprite
+      ? Math.max(
+          1,
+          Math.min(8, Math.round(((liveTransform?.width ?? token.width) || grid) / grid)),
+        )
+      : 1;
+  const charDiameter = charCells * grid;
+  const radius = Math.max(8, charDiameter / 2 - 4);
+  const fontSize = Math.max(9, Math.round(grid * 0.24));
+  const invScale = 1 / (viewportScale || 1);
+  const pillScale = Math.max(0.45, Math.min(1.5, invScale));
   const fill = token.color || DEFAULT_COLOR;
   const displayX = liveTransform
     ? liveTransform.x
@@ -362,6 +394,88 @@ const TokenNode = memo(function TokenNode({
     [displayRotation, mapH, mapW, onCursor, onResizeCommit, token.id],
   );
 
+  const startCharResizeDrag = useCallback(
+    (hx, hy, cursorName, event) => {
+      event.cancelBubble = true;
+      event.evt?.preventDefault?.();
+      event.evt?.stopPropagation?.();
+
+      const node = nodeRef.current;
+      const stage = node?.getStage();
+      const container = stage?.container();
+      if (!container) return;
+
+      if (resizeCleanupRef.current) {
+        resizeCleanupRef.current();
+        resizeCleanupRef.current = null;
+      }
+
+      const startCenter = { x: node.x(), y: node.y() };
+      const startCells = Math.max(
+        1,
+        Math.min(8, Math.round((token.width || grid) / grid)),
+      );
+      const startDiameter = startCells * grid;
+      const anchorX = startCenter.x - hx * (startDiameter / 2);
+      const anchorY = startCenter.y - hy * (startDiameter / 2);
+
+      let latestTransform = {
+        x: startCenter.x,
+        y: startCenter.y,
+        width: startDiameter,
+        height: startDiameter,
+        startCells,
+        nextCells: startCells,
+      };
+      canvasStore.getState().setDraggingTransform(token.id, latestTransform);
+      onCursor?.(cursorName || 'nwse-resize');
+
+      const onMove = (ev) => {
+        const rect = container.getBoundingClientRect();
+        const mapPt = screenToMap(canvasStore.getState().viewport, {
+          x: ev.clientX - rect.left,
+          y: ev.clientY - rect.top,
+        });
+        const spanX = hx * (mapPt.x - anchorX);
+        const spanY = hy * (mapPt.y - anchorY);
+        const rawSpan = Math.max(spanX, spanY);
+        const nextCells = Math.max(1, Math.min(8, Math.round(rawSpan / grid)));
+        const nextDiameter = nextCells * grid;
+        const nextX = anchorX + hx * (nextDiameter / 2);
+        const nextY = anchorY + hy * (nextDiameter / 2);
+        latestTransform = {
+          x: nextX,
+          y: nextY,
+          width: nextDiameter,
+          height: nextDiameter,
+          startCells,
+          nextCells,
+        };
+        canvasStore.getState().setDraggingTransform(token.id, latestTransform);
+      };
+
+      const cleanup = () => {
+        window.removeEventListener('pointermove', onMove);
+        window.removeEventListener('pointerup', onUp);
+        window.removeEventListener('pointercancel', onUp);
+        resizeCleanupRef.current = null;
+      };
+
+      const onUp = () => {
+        cleanup();
+        onCursor?.('default');
+        canvasStore.getState().clearDraggingTransform(token.id);
+        onResizeCommit?.(token.id, latestTransform);
+      };
+
+      resizeCleanupRef.current = cleanup;
+      window.addEventListener('pointermove', onMove);
+      window.addEventListener('pointerup', onUp);
+      window.addEventListener('pointercancel', onUp);
+    },
+    [grid, onCursor, onResizeCommit, token.id, token.width],
+  );
+
   return (
     <Group
       ref={setRef}
@@ -373,6 +487,11 @@ const TokenNode = memo(function TokenNode({
       onMouseDown={(event) => {
         // Middle-click / space-pan gestures must reach the Stage handler.
         if (panMode || event.evt.button !== 0) return;
+        // Locked tokens/maps let pointer drags pan the camera cleanly, while clean clicks select them.
+        if (token.locked) {
+          event.evt.__haktonLockedTokenId = token.id;
+          return;
+        }
         event.cancelBubble = true;
         const additive = Boolean(event.evt.shiftKey);
         const currentSelected = canvasStore.getState().selectedIds;
@@ -403,7 +522,7 @@ const TokenNode = memo(function TokenNode({
         setDragging(true);
         onDragStart(token.id, event.target);
       }}
-      onDragMove={(event) => onDragMove(token.id, event.target)}
+      onDragMove={(event) => onDragMove(token.id, event.target, { altKey: Boolean(event.evt?.altKey) })}
       onDragEnd={(event) => {
         onDragEnd(token.id, event.target, {
           altKey: Boolean(event.evt.altKey),
@@ -413,7 +532,7 @@ const TokenNode = memo(function TokenNode({
       }}
       onMouseEnter={() => {
         setHovered(true);
-        if (!panMode) onCursor?.('pointer');
+        if (!panMode) onCursor?.(token.locked ? 'grab' : 'pointer');
       }}
       onMouseLeave={() => {
         setHovered(false);
@@ -656,19 +775,90 @@ const TokenNode = memo(function TokenNode({
             />
           </Group>
           {selected && canTransform && !panMode && (
-            <RotateHandleBadge
-              x={0}
-              y={-(radius + 22)}
-              onStartRotate={startRotateDrag}
-              onCursor={onCursor}
-            />
+            <>
+              <RotateHandleBadge
+                x={0}
+                y={-(radius + 22 * Math.max(0.6, Math.min(1.4, invScale)))}
+                onStartRotate={startRotateDrag}
+                onCursor={onCursor}
+              />
+              {RESIZE_HANDLES.filter((h) => h.hx !== 0 && h.hy !== 0).map((h) => {
+                const cornerSize = Math.max(6, Math.min(13, 9 * invScale));
+                return (
+                  <Rect
+                    key={`char-resize-${h.id}`}
+                    x={h.hx * (charDiameter / 2)}
+                    y={h.hy * (charDiameter / 2)}
+                    width={cornerSize}
+                    height={cornerSize}
+                    offsetX={cornerSize / 2}
+                    offsetY={cornerSize / 2}
+                    hitStrokeWidth={12}
+                    fill="#adfcf9"
+                    stroke="#081824"
+                    strokeWidth={1.6}
+                    strokeScaleEnabled={false}
+                    cornerRadius={2}
+                    onMouseDown={(e) => startCharResizeDrag(h.hx, h.hy, h.cursor, e)}
+                    onTouchStart={(e) => startCharResizeDrag(h.hx, h.hy, h.cursor, e)}
+                    onMouseEnter={(e) => {
+                      e.cancelBubble = true;
+                      onCursor?.(h.cursor);
+                    }}
+                    onMouseLeave={(e) => {
+                      e.cancelBubble = true;
+                      onCursor?.('default');
+                    }}
+                  />
+                );
+              })}
+            </>
           )}
-          {!image ? (
+          {liveTransform && Number.isFinite(liveTransform.nextCells) && (() => {
+            const feet = liveTransform.nextCells * 5;
+            const deltaFeet = (liveTransform.nextCells - liveTransform.startCells) * 5;
+            const badgeText =
+              deltaFeet > 0
+                ? `${feet} ft (+${deltaFeet} ft)`
+                : deltaFeet < 0
+                  ? `${feet} ft (${deltaFeet} ft)`
+                  : `${feet} ft`;
+            const bw = Math.max(58, badgeText.length * 6.8 + 16);
+            return (
+              <Group
+                x={-(bw * pillScale) / 2}
+                y={-(radius + 46 * pillScale)}
+                scaleX={pillScale}
+                scaleY={pillScale}
+                listening={false}
+              >
+                <Rect
+                  width={bw}
+                  height={20}
+                  cornerRadius={10}
+                  fill="rgba(10, 22, 32, 0.94)"
+                  stroke="#adfcf9"
+                  strokeWidth={1.3}
+                />
+                <Text
+                  text={badgeText}
+                  x={0}
+                  y={4}
+                  width={bw}
+                  align="center"
+                  fontSize={11}
+                  fontStyle="bold"
+                  fill="#eefcf9"
+                />
+              </Group>
+            );
+          })()}
+          {!image && (
             <Text
-              text={token.label}
-              x={-grid * 0.85}
+              text={getTokenInitials(token.label)}
+              x={-radius}
               y={-fontSize / 2}
-              width={grid * 1.7}
+              width={radius * 2}
               align="center"
               wrap="none"
               ellipsis
@@ -677,34 +867,41 @@ const TokenNode = memo(function TokenNode({
               fill="#081824"
               listening={false}
             />
-          ) : (
-            (hovered || selected) && token.label && (
-              <Group x={0} y={radius + 6} listening={false}>
+          )}
+          {String(token.label || '').trim().length > 0 && (() => {
+            const cleanLabel = String(token.label).trim();
+            const pillW = Math.max(46, Math.min(128, cleanLabel.length * 6.6 + 16));
+            return (
+              <Group
+                x={-(pillW * pillScale) / 2}
+                y={radius + 6 * pillScale}
+                scaleX={pillScale}
+                scaleY={pillScale}
+                listening={false}
+              >
                 <Rect
-                  x={-Math.max(40, Math.min(130, token.label.length * 6.8 + 14)) / 2}
-                  y={0}
-                  width={Math.max(40, Math.min(130, token.label.length * 6.8 + 14))}
+                  width={pillW}
                   height={18}
                   cornerRadius={9}
-                  fill="rgba(8, 20, 29, 0.88)"
-                  stroke="rgba(173, 252, 249, 0.35)"
+                  fill="rgba(8, 20, 29, 0.90)"
+                  stroke={selected ? 'rgba(173, 252, 249, 0.65)' : 'rgba(173, 252, 249, 0.35)'}
                   strokeWidth={1}
                 />
                 <Text
-                  text={token.label}
-                  x={-Math.max(40, Math.min(130, token.label.length * 6.8 + 14)) / 2}
+                  text={cleanLabel}
+                  x={4}
                   y={4}
-                  width={Math.max(40, Math.min(130, token.label.length * 6.8 + 14))}
+                  width={pillW - 8}
                   align="center"
                   wrap="none"
                   ellipsis
-                  fontSize={10}
+                  fontSize={10.5}
                   fontStyle="bold"
                   fill="#e7fbfa"
                 />
               </Group>
-            )
-          )}
+            );
+          })()}
         </>
       )}
     </Group>
@@ -727,6 +924,7 @@ export default function TokenLayer({
   const currentUser = useSession((state) => state.currentUser);
   const selectedIds = useCanvas((state) => state.selectedIds);
   const snapEnabled = useCanvas((state) => state.snap);
+  const viewportScale = useCanvas((state) => state.viewport.scale);
   const draggingPositions = useCanvas((state) => state.draggingPositions);
   const draggingRotations = useCanvas((state) => state.draggingRotations);
   const draggingTransforms = useCanvas((state) => state.draggingTransforms);
@@ -783,57 +981,163 @@ export default function TokenLayer({
           });
         }
       }
+      const leadToken = tokensMap[id];
+      const startPos = { x: node.x(), y: node.y() };
       positions.set(id, {
-        x: node.x(),
-        y: node.y(),
-        isMap: Boolean(tokensMap[id]?.isMap),
+        x: startPos.x,
+        y: startPos.y,
+        isMap: Boolean(leadToken?.isMap),
       });
+
+      const leadIsProp =
+        !leadToken?.isMap &&
+        (leadToken?.category === 'props' || leadToken?.category === 'attachments');
+      const leadCells =
+        !leadToken?.isMap && !leadIsProp
+          ? Math.max(1, Math.min(8, Math.round((leadToken?.width || grid) / grid)))
+          : 1;
+
+      const trackPath = Boolean(store.measureTokenDrag && !leadToken?.isMap);
+      let pathPoints = trackPath ? [startPos] : null;
+      let cleanupPathListeners = null;
+
+      if (trackPath) {
+        store.setTokenDragRuler({
+          points: pathPoints,
+          color: isDM ? '#adfcf9' : '#ffd57a',
+        });
+
+        const pinCurrent = () => {
+          const drag = dragRef.current;
+          if (!drag || drag.leadId !== id || !drag.pathPoints) return;
+          drag.pathPoints = pinTokenPathWaypoint(drag.pathPoints);
+          const color = isDM ? '#adfcf9' : '#ffd57a';
+          canvasStore.getState().setTokenDragRuler({
+            points: drag.pathPoints,
+            color,
+          });
+          if (drag.pathPoints.length >= 2) {
+            const st = canvasStore.getState();
+            emitRulerUpdate({
+              points: drag.pathPoints,
+              mode: st.rulerMode,
+              feetPerCell: 5,
+              color,
+              shared: isDM ? st.rulerShareWithTable : true,
+            });
+          }
+        };
+
+        const onDragKeyDown = (ev) => {
+          if (ev.code === 'Space' && !ev.repeat) {
+            ev.preventDefault();
+            pinCurrent();
+          }
+        };
+        const onDragContextMenu = (ev) => {
+          ev.preventDefault();
+          pinCurrent();
+        };
+        window.addEventListener('keydown', onDragKeyDown);
+        window.addEventListener('contextmenu', onDragContextMenu);
+        cleanupPathListeners = () => {
+          window.removeEventListener('keydown', onDragKeyDown);
+          window.removeEventListener('contextmenu', onDragContextMenu);
+        };
+      }
 
       dragRef.current = {
         leadId: id,
-        leadStart: { x: node.x(), y: node.y() },
-        leadIsMap: Boolean(tokensMap[id]?.isMap),
+        leadStart: startPos,
+        leadIsMap: Boolean(leadToken?.isMap),
+        leadCells,
         positions,
+        pathPoints,
+        lastBroadcastAt: 0,
+        cleanupPathListeners,
       };
       store.setDraggingIds(Array.from(positions.keys()));
     },
-    [currentUser?.id, isDM, tokensMap],
+    [currentUser?.id, grid, isDM, tokensMap],
   );
 
-  const handleDragMove = useCallback((id, node) => {
-    const drag = dragRef.current;
-    if (!drag || drag.leadId !== id) return;
+  const handleDragMove = useCallback(
+    (id, node, { altKey = false } = {}) => {
+      const drag = dragRef.current;
+      if (!drag || drag.leadId !== id) return;
 
-    const leadPos = { x: node.x(), y: node.y() };
-    const store = canvasStore.getState();
-    store.setDraggingPosition(id, leadPos);
+      const leadPos = { x: node.x(), y: node.y() };
+      const store = canvasStore.getState();
+      store.setDraggingPosition(id, leadPos);
 
-    const dx = leadPos.x - drag.leadStart.x;
-    const dy = leadPos.y - drag.leadStart.y;
-    drag.positions.forEach((start, tokenId) => {
-      if (tokenId === id) return;
-      const other = nodesRef.current.get(tokenId);
-      const nextPos = { x: start.x + dx, y: start.y + dy };
-      if (other) other.position(nextPos);
-      store.setDraggingPosition(tokenId, nextPos);
-    });
-  }, []);
+      const dx = leadPos.x - drag.leadStart.x;
+      const dy = leadPos.y - drag.leadStart.y;
+      drag.positions.forEach((start, tokenId) => {
+        if (tokenId === id) return;
+        const other = nodesRef.current.get(tokenId);
+        const nextPos = { x: start.x + dx, y: start.y + dy };
+        if (other) other.position(nextPos);
+        store.setDraggingPosition(tokenId, nextPos);
+      });
+
+      if (drag.pathPoints) {
+        const snappedMove = snapEnabled && !altKey;
+        const candidate = snappedMove
+          ? snapTokenPoint(leadPos, grid, drag.leadCells)
+          : { x: Math.round(leadPos.x), y: Math.round(leadPos.y) };
+        drag.pathPoints = appendTokenPathPoint(drag.pathPoints, candidate, grid, {
+          snapped: snappedMove,
+        });
+        const color = isDM ? '#adfcf9' : '#ffd57a';
+        const tail = drag.pathPoints[drag.pathPoints.length - 1];
+        const previewPoints =
+          !snappedMove || Math.hypot(leadPos.x - tail.x, leadPos.y - tail.y) < 3
+            ? drag.pathPoints
+            : [...drag.pathPoints, { x: Math.round(leadPos.x), y: Math.round(leadPos.y) }];
+        store.setTokenDragRuler({ points: previewPoints, color });
+
+        const now = performance.now();
+        if (previewPoints.length >= 2 && now - drag.lastBroadcastAt > 45) {
+          drag.lastBroadcastAt = now;
+          emitRulerUpdate({
+            points: previewPoints,
+            mode: store.rulerMode,
+            feetPerCell: 5,
+            color,
+            shared: isDM ? store.rulerShareWithTable : true,
+          });
+        }
+      }
+    },
+    [grid, isDM, snapEnabled],
+  );
 
   const handleDragEnd = useCallback(
     (id, node, { altKey, position }) => {
       const drag = dragRef.current;
       if (!drag || drag.leadId !== id) return;
 
+      if (drag.cleanupPathListeners) {
+        drag.cleanupPathListeners();
+      }
+
       const store = canvasStore.getState();
+      if (drag.pathPoints) {
+        store.setTokenDragRuler(null);
+        emitRulerClear();
+      }
+
       const allWalls = getAllCollisionWalls(store.walls, store.fogShapes);
-      const buffer = Math.min(Math.max(8, grid / 2 - 4) + 2, 16);
+      const buffer = Math.min(Math.max(8, (drag.leadCells * grid) / 2 - 4) + 2, 24);
 
       let lead;
       if (drag.leadIsMap) {
         lead = position;
       } else {
         const snapped =
-          snapEnabled && !altKey ? snapPoint(position, grid) : position;
+          snapEnabled && !altKey
+            ? snapTokenPoint(position, grid, drag.leadCells)
+            : position;
         lead = resolveTokenMoveWithWalls(position, snapped, allWalls, {
           buffer,
         }).position;
@@ -858,13 +1162,25 @@ export default function TokenLayer({
         const other = nodesRef.current.get(tokenId);
         if (other) other.position(final);
         if (final.x !== start.x || final.y !== start.y) {
-          moves.push({ id: tokenId, x: final.x, y: final.y });
+          moves.push({ id: tokenId, from: { x: start.x, y: start.y }, x: final.x, y: final.y });
         }
       });
 
       dragRef.current = null;
       store.setDraggingIds([]);
       store.clearDraggingPositions();
+
+      if (moves.length > 0) {
+        historyStore.getState().push({
+          type: 'token:move',
+          label: moves.length > 1 ? 'token moves' : 'token move',
+          moves: moves.map((m) => ({
+            id: m.id,
+            from: m.from,
+            to: { x: m.x, y: m.y },
+          })),
+        });
+      }
 
       for (const move of moves) {
         emitTokenMove(move.id, move.x, move.y);
@@ -877,10 +1193,27 @@ export default function TokenLayer({
     const latest = sessionStore.getState().tokens[id];
     if (!latest) return;
     const rot = ((Math.round(Number(degrees) || 0) % 360) + 360) % 360;
+    const prevRot = Number(latest.rotation) || 0;
     const patch = {
       rotation: rot,
       ...(latest.light ? { light: { ...latest.light, rotation: rot } } : {}),
     };
+    if (rot !== prevRot) {
+      historyStore.getState().push({
+        type: 'token:update',
+        label: 'rotation',
+        updates: [
+          {
+            id,
+            before: {
+              rotation: prevRot,
+              ...(latest.light ? { light: latest.light } : {}),
+            },
+            after: patch,
+          },
+        ],
+      });
+    }
     sessionStore.getState().upsertToken({ ...latest, ...patch });
     updateToken(id, patch);
   }, []);
@@ -888,15 +1221,45 @@ export default function TokenLayer({
   const handleResizeCommit = useCallback((id, next) => {
     const latest = sessionStore.getState().tokens[id];
     if (!latest || !next) return;
-    const minSize = latest.isMap ? MIN_MAP_SIZE : MIN_PROP_SIZE;
+    const isProp =
+      !latest.isMap &&
+      (latest.category === 'props' || latest.category === 'attachments');
+    const minSize = latest.isMap ? MIN_MAP_SIZE : isProp ? MIN_PROP_SIZE : grid;
     const x = Math.round(Number(next.x) || 0);
     const y = Math.round(Number(next.y) || 0);
     const width = Math.max(minSize, Math.round(Number(next.width) || 0));
     const height = Math.max(minSize, Math.round(Number(next.height) || 0));
+
+    const prevX = Math.round(Number(latest.x) || 0);
+    const prevY = Math.round(Number(latest.y) || 0);
+    if (
+      x !== prevX ||
+      y !== prevY ||
+      width !== (latest.width ?? null) ||
+      height !== (latest.height ?? null)
+    ) {
+      historyStore.getState().push({
+        type: 'token:update',
+        label: latest.isMap ? 'map resize' : 'token resize',
+        updates: [
+          {
+            id,
+            fromPos: { x: latest.x, y: latest.y },
+            toPos: { x, y },
+            before: {
+              width: latest.width ?? (latest.isMap || isProp ? width : grid),
+              height: latest.height ?? (latest.isMap || isProp ? height : grid),
+            },
+            after: { width, height },
+          },
+        ],
+      });
+    }
+
     sessionStore.getState().upsertToken({ ...latest, x, y, width, height });
     emitTokenMove(id, x, y);
     updateToken(id, { width, height });
-  }, []);
+  }, [grid]);
 
   const visibleTokens = Object.values(tokensMap)
     .filter((token) => {
@@ -920,6 +1283,7 @@ export default function TokenLayer({
             key={token.id}
             token={token}
             grid={grid}
+            viewportScale={viewportScale}
             selected={selectedIds.includes(token.id)}
             draggable={canDrag}
             canTransform={canTransform}

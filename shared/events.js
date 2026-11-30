@@ -77,6 +77,16 @@ export const EVENTS = Object.freeze({
   RULER_UPDATE: 'ruler:update',
   RULER_CLEAR: 'ruler:clear',
 
+  // Persistent table-synced Area of Effect (AOE) shapes
+  AOE_UPSERT: 'aoe:upsert',
+  AOE_DELETE: 'aoe:delete',
+  AOE_CLEAR: 'aoe:clear',
+  AOE_UPDATED: 'aoe:updated',
+
+  // DM one-click camera sync
+  VIEW_SYNC: 'view:sync',
+  VIEW_SYNCED: 'view:synced',
+
   // Character sheets bound to Character Tokens
   CHARACTER_CREATE: 'character:create',
   CHARACTER_CREATED: 'character:created',

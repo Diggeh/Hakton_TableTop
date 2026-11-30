@@ -49,11 +49,16 @@ export const canvasStore = createStore((set, get) => {
     draggingRotations: {},
     draggingTransforms: {},
 
-    // Selection, Canvas Theme, Ruler & Fog of War / Dynamic Vision state
+    // Selection, Canvas Theme, Ruler, AOE & Fog of War / Dynamic Vision state
     canvasTheme: readCanvasTheme(), // 'dark' | 'light'
-    selectTool: 'select', // 'select' | 'lasso' | 'ruler'
+    selectTool: 'select', // 'select' | 'lasso' | 'ruler' | 'aoe'
     rulerMode: '5e', // '5e' | 'alternating' | 'euclidean' | 'manhattan'
     rulerShareWithTable: true,
+    measureTokenDrag: false,
+    tokenDragRuler: null, // { points, color } | null
+    aoeToolShape: 'cone', // 'cone' | 'square' | 'circle'
+    aoeShapes: [],
+    selectedAoeId: null,
     fogTool: null, // 'rect' | 'circle' | 'polygon' | 'line' | 'wall' | 'door' | 'erase' | null
     fogShapes: [],
     walls: [],
@@ -72,12 +77,14 @@ export const canvasStore = createStore((set, get) => {
         return { canvasTheme: next };
       }),
 
-    setSelectTool: (selectTool) =>
+    setSelectTool: (selectTool) => {
+      const isSpecialTool =
+        selectTool === 'lasso' || selectTool === 'ruler' || selectTool === 'aoe';
       set({
-        selectTool:
-          selectTool === 'lasso' || selectTool === 'ruler' ? selectTool : 'select',
-        ...(selectTool === 'lasso' || selectTool === 'ruler' ? { fogTool: null } : {}),
-      }),
+        selectTool: isSpecialTool ? selectTool : 'select',
+        ...(isSpecialTool ? { fogTool: null } : {}),
+      });
+    },
 
     setRulerMode: (rulerMode) =>
       set({
@@ -88,6 +95,52 @@ export const canvasStore = createStore((set, get) => {
 
     setRulerShareWithTable: (shared) =>
       set({ rulerShareWithTable: Boolean(shared) }),
+
+    setMeasureTokenDrag: (enabled) =>
+      set({ measureTokenDrag: Boolean(enabled) }),
+
+    setTokenDragRuler: (ruler) => set({ tokenDragRuler: ruler || null }),
+
+    setAoeToolShape: (shape) =>
+      set({
+        aoeToolShape: ['cone', 'square', 'circle'].includes(shape) ? shape : 'cone',
+      }),
+
+    setAoeShapes: (shapes) =>
+      set((state) => {
+        const nextShapes = Array.isArray(shapes) ? shapes : [];
+        const keepSelected =
+          state.selectedAoeId && nextShapes.some((s) => s.id === state.selectedAoeId)
+            ? state.selectedAoeId
+            : null;
+        return {
+          aoeShapes: nextShapes,
+          selectedAoeId: keepSelected,
+        };
+      }),
+
+    upsertAoeShapeLocal: (shape) =>
+      set((state) => {
+        if (!shape?.id) return state;
+        const exists = state.aoeShapes.some((s) => s.id === shape.id);
+        return {
+          aoeShapes: exists
+            ? state.aoeShapes.map((s) => (s.id === shape.id ? shape : s))
+            : [...state.aoeShapes, shape],
+        };
+      }),
+
+    removeAoeShapeLocal: (id) =>
+      set((state) => ({
+        aoeShapes: state.aoeShapes.filter((s) => s.id !== id),
+        selectedAoeId: state.selectedAoeId === id ? null : state.selectedAoeId,
+      })),
+
+    selectAoe: (id) =>
+      set({
+        selectedAoeId: id || null,
+        ...(id ? { selectedIds: [] } : {}),
+      }),
 
     setFogTool: (fogTool) =>
       set((state) => {
@@ -151,10 +204,11 @@ export const canvasStore = createStore((set, get) => {
 
     clearFog: () => set({ fogShapes: [], walls: [] }),
 
-    setFogState: ({ fogShapes, walls } = {}) =>
+    setFogState: ({ fogShapes, walls, aoeShapes } = {}) =>
       set((state) => ({
         fogShapes: Array.isArray(fogShapes) ? fogShapes : state.fogShapes,
         walls: Array.isArray(walls) ? walls : state.walls,
+        ...(Array.isArray(aoeShapes) ? { aoeShapes } : {}),
       })),
 
     setViewportSize: (viewportSize) =>
@@ -220,9 +274,10 @@ export const canvasStore = createStore((set, get) => {
 
     selectToken: (id, additive = false) =>
       set((state) => {
-        if (!id) return { selectedIds: [] };
-        if (!additive) return { selectedIds: [id] };
+        if (!id) return { selectedIds: [], selectedAoeId: null };
+        if (!additive) return { selectedIds: [id], selectedAoeId: null };
         return {
+          selectedAoeId: null,
           selectedIds: state.selectedIds.includes(id)
             ? state.selectedIds.filter((selected) => selected !== id)
             : [...state.selectedIds, id],
@@ -234,9 +289,10 @@ export const canvasStore = createStore((set, get) => {
         selectedIds: Array.isArray(ids)
           ? Array.from(new Set(ids.filter(Boolean)))
           : [],
+        selectedAoeId: null,
       }),
 
-    clearSelection: () => set({ selectedIds: [] }),
+    clearSelection: () => set({ selectedIds: [], selectedAoeId: null }),
 
     setDraggingIds: (ids) =>
       set({ draggingIds: Array.isArray(ids) ? ids : [] }),

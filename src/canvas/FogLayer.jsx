@@ -1,6 +1,7 @@
 import { Circle, Group, Line, Rect } from 'react-konva';
 import { DEFAULT_GRID_SIZE } from '../../shared/events.js';
 import { canvasStore, useCanvas } from './canvasStore.js';
+import { historyStore } from './historyStore.js';
 import { visibleBounds } from './viewport.js';
 import { useSession } from '../store/sessionStore.js';
 import {
@@ -171,7 +172,16 @@ export default function FogLayer({
             onClick: (e) => {
               if (!isEffectiveDM || fogTool !== 'erase') return;
               e.cancelBubble = true;
-              canvasStore.getState().removeFogShape(shape.id);
+              const store = canvasStore.getState();
+              const before = { fogShapes: store.fogShapes, walls: store.walls };
+              store.removeFogShape(shape.id);
+              const afterState = canvasStore.getState();
+              historyStore.getState().push({
+                type: 'fog:change',
+                label: 'fog erase',
+                before,
+                after: { fogShapes: afterState.fogShapes, walls: afterState.walls },
+              });
             },
           }),
         )}
@@ -243,10 +253,26 @@ export default function FogLayer({
               onClick={(e) => {
                 if (!isEffectiveDM) return;
                 e.cancelBubble = true;
+                const store = canvasStore.getState();
+                const before = { fogShapes: store.fogShapes, walls: store.walls };
                 if (fogTool === 'erase') {
-                  canvasStore.getState().removeWall(wall.id);
+                  store.removeWall(wall.id);
+                  const afterState = canvasStore.getState();
+                  historyStore.getState().push({
+                    type: 'fog:change',
+                    label: wall.isDoor ? 'door erase' : 'wall erase',
+                    before,
+                    after: { fogShapes: afterState.fogShapes, walls: afterState.walls },
+                  });
                 } else if (isDoor) {
-                  canvasStore.getState().toggleDoor(wall.id);
+                  store.toggleDoor(wall.id);
+                  const afterState = canvasStore.getState();
+                  historyStore.getState().push({
+                    type: 'fog:change',
+                    label: 'door toggle',
+                    before,
+                    after: { fogShapes: afterState.fogShapes, walls: afterState.walls },
+                  });
                 }
               }}
             >

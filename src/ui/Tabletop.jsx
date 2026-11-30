@@ -67,17 +67,19 @@ export default function Tabletop({
   onLeave,
   onHostEnded,
 }) {
-  const [playersOpen, setPlayersOpen] = useState(false);
-  const [sheetOpen, setSheetOpen] = useState(false);
+  const [activeExtensionPanel, setActiveExtensionPanel] = useState(null);
   const [openSheetWindows, setOpenSheetWindows] = useState([]);
-  const [initiativeOpen, setInitiativeOpen] = useState(false);
-  const [notesOpen, setNotesOpen] = useState(false);
   const [chatOpen, setChatOpen] = useState(false);
-  const [diceOpen, setDiceOpen] = useState(false);
-  const [soundboardOpen, setSoundboardOpen] = useState(false);
   const [assetTrayCategory, setAssetTrayCategory] = useState(null);
   const [assetManagerOpen, setAssetManagerOpen] = useState(false);
   const [assetManagerTab, setAssetManagerTab] = useState('Scenes');
+
+  const playersOpen = activeExtensionPanel === 'players';
+  const sheetOpen = activeExtensionPanel === 'sheet';
+  const initiativeOpen = activeExtensionPanel === 'initiative';
+  const notesOpen = activeExtensionPanel === 'notes';
+  const diceOpen = activeExtensionPanel === 'dice';
+  const soundboardOpen = activeExtensionPanel === 'soundboard';
 
   const hostUrl = role === 'Player' ? (propHostUrl ?? campaign?.hostUrl) : undefined;
   const [scene, setScene] = useState(campaign?.scene || 'Untitled Scene');
@@ -213,7 +215,7 @@ export default function Tabletop({
   }
 
   function closeSoundboard() {
-    setSoundboardOpen(false);
+    setActiveExtensionPanel((cur) => (cur === 'soundboard' ? null : cur));
     soundboardTrigger.current?.focus({ preventScroll: true });
   }
 
@@ -238,18 +240,26 @@ export default function Tabletop({
           soundboardId={soundboardId}
           assetTrayCategory={assetTrayCategory}
           assetManagerOpen={assetManagerOpen}
+          onCloseChat={() => setChatOpen(false)}
           onAction={(action, trigger) => {
-            if (action === 'sheet') setSheetOpen((v) => !v);
-            else if (action === 'home') setModal('leave');
-            else if (action === 'players') setPlayersOpen((v) => !v);
-            else if (action === 'initiative') setInitiativeOpen((v) => !v);
-            else if (action === 'notes') setNotesOpen((v) => !v);
-            else if (action === 'dice') setDiceOpen((v) => !v);
-            else if (action === 'chat') setChatOpen((v) => !v);
-            else if (action === 'soundboard') {
+            if (
+              action === 'sheet' ||
+              action === 'players' ||
+              action === 'initiative' ||
+              action === 'notes' ||
+              action === 'dice'
+            ) {
+              setActiveExtensionPanel((cur) => (cur === action ? null : action));
+            } else if (action === 'soundboard') {
               soundboardTrigger.current = trigger;
-              setSoundboardOpen((value) => !value);
-            } else setModal(action);
+              setActiveExtensionPanel((cur) => (cur === 'soundboard' ? null : 'soundboard'));
+            } else if (action === 'home') {
+              setModal('leave');
+            } else if (action === 'chat') {
+              setChatOpen((v) => !v);
+            } else {
+              setModal(action);
+            }
           }}
           onToggleAssetTray={(category) =>
             setAssetTrayCategory((current) =>
@@ -281,7 +291,7 @@ export default function Tabletop({
                   <h2>Players</h2>
                   <IconButton
                     label="Close players"
-                    onClick={() => setPlayersOpen(false)}
+                    onClick={() => setActiveExtensionPanel(null)}
                   >
                     ×
                   </IconButton>
@@ -299,15 +309,15 @@ export default function Tabletop({
               <CharacterSheetPopup
                 role={role}
                 onOpenSheet={openSheetWindow}
-                onClose={() => setSheetOpen(false)}
+                onClose={() => setActiveExtensionPanel(null)}
               />
             )}
 
             {initiativeOpen && (
-              <InitiativeTracker onClose={() => setInitiativeOpen(false)} />
+              <InitiativeTracker onClose={() => setActiveExtensionPanel(null)} />
             )}
 
-            {notesOpen && <NotesPopup onClose={() => setNotesOpen(false)} />}
+            {notesOpen && <NotesPopup onClose={() => setActiveExtensionPanel(null)} />}
 
             {diceOpen && (
               <aside

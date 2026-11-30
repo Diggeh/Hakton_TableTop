@@ -2,9 +2,18 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import Konva from 'konva';
 import { Stage, Layer, Line } from 'react-konva';
 import { DEFAULT_GRID_SIZE } from '../../shared/events.js';
+import { snapAoeTarget } from '../../shared/aoe.js';
 import { sessionStore, useSession } from '../store/sessionStore.js';
-import { emitRulerClear, emitRulerUpdate, updateSceneMap } from '../net/socket.js';
+import {
+  deleteAoeShape,
+  emitRulerClear,
+  emitRulerUpdate,
+  updateSceneMap,
+  upsertAoeShape,
+} from '../net/socket.js';
 import { canvasStore, useCanvas } from './canvasStore.js';
+import { historyStore } from './historyStore.js';
+import { executeHistoryCommand } from './historyExecutor.js';
 import { selectTokensInLasso } from './lasso.js';
 import { screenToMap, snapPoint } from './viewport.js';
 import {
@@ -15,6 +24,7 @@ import {
 } from './fogVision.js';
 import MapLayer from './MapLayer.jsx';
 import GridLayer from './GridLayer.jsx';
+import AoeLayer from './AoeLayer.jsx';
 import TokenLayer from './TokenLayer.jsx';
 import FogLayer from './FogLayer.jsx';
 import RulerLayer from './RulerLayer.jsx';
@@ -52,28 +62,50 @@ export default function MapStage({ width, height, role, onDeleteSelection }) {
   const selectTool = useCanvas((state) => state.selectTool);
   const rulerMode = useCanvas((state) => state.rulerMode);
   const rulerShareWithTable = useCanvas((state) => state.rulerShareWithTable);
+  const aoeToolShape = useCanvas((state) => state.aoeToolShape);
   const viewportScale = useCanvas((state) => state.viewport.scale);
   const fogTool = useCanvas((state) => state.fogTool);
   const fogShapes = useCanvas((state) => state.fogShapes);
   const walls = useCanvas((state) => state.walls);
   const fogSyncTimerRef = useRef(null);
   const rulerDraftRef = useRef(null);
+  const aoeDraftRef = useRef(null);
+  const panCleanupRef = useRef(null);
   const [panMode, setPanMode] = useState(false);
   const [draftShape, setDraftShape] = useState(null);
   const [lassoDraft, setLassoDraft] = useState(null);
   const [rulerDraft, setRulerDraft] = useState(null);
+  const [aoeDraft, setAoeDraft] = useState(null);
   const [polygonDraft, setPolygonDraft] = useState([]);
   const [mouseMapPos, setMouseMapPos] = useState(null);
 
+  const pushFogHistory = useCallback((before, after, label = 'fog edit') => {
+    if (!before || !after) return;
+    historyStore.getState().push({
+      type: 'fog:change',
+      label,
+      before,
+      after,
+    });
+  }, []);
+
   const handleFinishPolygon = useCallback(() => {
     if (polygonDraft.length >= 6) {
-      canvasStore.getState().addFogShape({
+      const store = canvasStore.getState();
+      const before = { fogShapes: store.fogShapes, walls: store.walls };
+      store.addFogShape({
         type: 'polygon',
         points: polygonDraft,
       });
+      const afterState = canvasStore.getState();
+      pushFogHistory(
+        before,
+        { fogShapes: afterState.fogShapes, walls: afterState.walls },
+        'fog polygon',
+      );
       setPolygonDraft([]);
     }
-  }, [polygonDraft]);
+  }, [polygonDraft, pushFogHistory]);
 
   const setCursor = useCallback((cursor) => {
     const container = stageRef.current?.container();
@@ -125,9 +157,9 @@ export default function MapStage({ width, height, role, onDeleteSelection }) {
     }
   }, [width, height, map]);
 
-  // Persist Fog of War & wall/door edits to SQLite for the active scene.
+  // Persist Fog of War & wall/door edits to SQLite for the active scene (DM only).
   useEffect(() => {
-    if (!map?.id) return undefined;
+    if (!map?.id || !isDM) return undefined;
     const nextScene = {
       fogShapes: Array.isArray(fogShapes) ? fogShapes : [],
       walls: Array.isArray(walls) ? walls : [],
@@ -149,7 +181,17 @@ export default function MapStage({ width, height, role, onDeleteSelection }) {
         fogSyncTimerRef.current = null;
       }
     };
-  }, [fogShapes, walls, map?.id, map?.sceneData]);
+  }, [fogShapes, walls, isDM, map?.id, map?.sceneData]);
+
+  // Cleanup any window-level pan listener on unmount
+  useEffect(() => {
+    return () => {
+      if (panCleanupRef.current) {
+        panCleanupRef.current();
+        panCleanupRef.current = null;
+      }
+    };
+  }, []);
 
   // Reset draft when switching fog or selection tools
   useEffect(() => {
@@ -158,7 +200,11 @@ export default function MapStage({ width, height, role, onDeleteSelection }) {
   }, [fogTool]);
 
   useEffect(() => {
-    if ((selectTool === 'lasso' || selectTool === 'ruler') && !fogTool && !panMode) {
+    if (
+      (selectTool === 'lasso' || selectTool === 'ruler' || selectTool === 'aoe') &&
+      !fogTool &&
+      !panMode
+    ) {
       setCursor('crosshair');
     } else if (!panMode && !panRef.current) {
       setCursor('default');
@@ -167,6 +213,10 @@ export default function MapStage({ width, height, role, onDeleteSelection }) {
         rulerDraftRef.current = null;
         setRulerDraft(null);
         emitRulerClear();
+      }
+      if (aoeDraftRef.current) {
+        aoeDraftRef.current = null;
+        setAoeDraft(null);
       }
     }
   }, [selectTool, fogTool, panMode, setCursor]);
@@ -192,10 +242,34 @@ export default function MapStage({ width, height, role, onDeleteSelection }) {
     }
   }, [rulerShareWithTable, rulerMode, broadcastRulerDraft]);
 
-  // Keyboard: space pans, +/- zooms, 0 fits, Enter finishes polygon, Escape clears selection/tool, Delete removes selection.
+  // Keyboard: Ctrl+Z/Y Undo/Redo, space pans, +/- zooms, 0 fits, Enter finishes polygon, Escape clears selection/tool, Delete removes selection/AOE.
   useEffect(() => {
     const onKeyDown = (event) => {
       if (isTypingTarget(event.target)) return;
+      if (
+        typeof document !== 'undefined' &&
+        document.querySelector('.modal-backdrop, .notes-confirm-backdrop')
+      ) {
+        return;
+      }
+
+      if ((event.ctrlKey || event.metaKey) && !event.altKey) {
+        const key = event.key.toLowerCase();
+        if (key === 'z') {
+          event.preventDefault();
+          if (event.shiftKey) {
+            void historyStore.getState().redo(executeHistoryCommand);
+          } else {
+            void historyStore.getState().undo(executeHistoryCommand);
+          }
+          return;
+        }
+        if (key === 'y') {
+          event.preventDefault();
+          void historyStore.getState().redo(executeHistoryCommand);
+          return;
+        }
+      }
 
       if (event.code === 'Space') {
         if (event.target?.tagName === 'BUTTON') return;
@@ -210,6 +284,7 @@ export default function MapStage({ width, height, role, onDeleteSelection }) {
           broadcastRulerDraft(next);
           return;
         }
+        if (canvasStore.getState().draggingIds.length > 0) return;
         if (!spaceRef.current) {
           spaceRef.current = true;
           setPanMode(true);
@@ -241,18 +316,36 @@ export default function MapStage({ width, height, role, onDeleteSelection }) {
           setRulerDraft(null);
           emitRulerClear();
         }
+        if (aoeDraftRef.current) {
+          aoeDraftRef.current = null;
+          setAoeDraft(null);
+        }
         setPolygonDraft([]);
         canvasStore.getState().setSelectTool('select');
         if (canvasStore.getState().fogTool) {
           canvasStore.getState().setFogTool(null);
         }
-      } else if (
-        (event.key === 'Delete' || event.key === 'Backspace') &&
-        role === 'DM' &&
-        onDeleteSelection
-      ) {
-        event.preventDefault();
-        onDeleteSelection();
+      } else if (event.key === 'Delete' || event.key === 'Backspace') {
+        const selectedAoeId = canvasStore.getState().selectedAoeId;
+        if (selectedAoeId) {
+          const shape = canvasStore
+            .getState()
+            .aoeShapes.find((s) => s.id === selectedAoeId);
+          event.preventDefault();
+          if (shape) {
+            historyStore.getState().push({
+              type: 'aoe:delete',
+              label: 'AOE shape',
+              shape,
+            });
+          }
+          void deleteAoeShape(selectedAoeId);
+          return;
+        }
+        if (role === 'DM' && onDeleteSelection) {
+          event.preventDefault();
+          onDeleteSelection();
+        }
       }
     };
 
@@ -260,13 +353,25 @@ export default function MapStage({ width, height, role, onDeleteSelection }) {
       if (event.code !== 'Space') return;
       spaceRef.current = false;
       setPanMode(false);
-      if (!panRef.current) setCursor('default');
+      if (!panRef.current) {
+        setCursor(
+          selectTool === 'lasso' || selectTool === 'ruler' || selectTool === 'aoe'
+            ? 'crosshair'
+            : 'default',
+        );
+      }
     };
 
     const onBlur = () => {
       spaceRef.current = false;
       setPanMode(false);
-      if (!panRef.current) setCursor('default');
+      if (!panRef.current) {
+        setCursor(
+          selectTool === 'lasso' || selectTool === 'ruler' || selectTool === 'aoe'
+            ? 'crosshair'
+            : 'default',
+        );
+      }
     };
 
     window.addEventListener('keydown', onKeyDown);
@@ -277,17 +382,91 @@ export default function MapStage({ width, height, role, onDeleteSelection }) {
       window.removeEventListener('keyup', onKeyUp);
       window.removeEventListener('blur', onBlur);
     };
-  }, [broadcastRulerDraft, onDeleteSelection, polygonDraft, role, setCursor]);
+  }, [broadcastRulerDraft, handleFinishPolygon, onDeleteSelection, polygonDraft, role, selectTool, setCursor]);
+
+  const finalizeAoeDraft = useCallback(
+    (gridSizePx) => {
+      const current = aoeDraftRef.current;
+      aoeDraftRef.current = null;
+      setAoeDraft(null);
+      if (!current) return;
+      const dist = Math.hypot(
+        current.target.x - current.origin.x,
+        current.target.y - current.origin.y,
+      );
+      if (dist >= Math.max(8, gridSizePx * 0.4)) {
+        const finalShape = {
+          ...current,
+          id:
+            globalThis.crypto?.randomUUID?.()
+              ? `aoe_${globalThis.crypto.randomUUID()}`
+              : `aoe_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`,
+        };
+        historyStore.getState().push({
+          type: 'aoe:upsert',
+          label: `${finalShape.type} AOE`,
+          before: null,
+          after: finalShape,
+        });
+        void upsertAoeShape(finalShape);
+        canvasStore.getState().selectAoe(finalShape.id);
+      }
+    },
+    [],
+  );
 
   const handleMouseDown = (event) => {
     const stage = stageRef.current;
     if (!stage) return;
     const native = event.evt;
+    const lockedTokenId = native.__haktonLockedTokenId || null;
     const isEmpty = event.target === stage;
     const isMiddle = native.button === 1;
 
     const pointer = stage.getPointerPosition();
     if (!pointer) return;
+
+    // AOE Shapes click-and-drag tool (available to both DM and Players)
+    if (
+      selectTool === 'aoe' &&
+      !fogTool &&
+      native.button === 0 &&
+      !spaceRef.current
+    ) {
+      native.preventDefault();
+      const mapPt = screenToMap(canvasStore.getState().viewport, pointer);
+      const grid = map?.gridSize || DEFAULT_GRID_SIZE;
+      const snapEnabled = canvasStore.getState().snap && !native.altKey;
+      const half = grid / 2;
+      const origin = snapEnabled
+        ? {
+            x: Math.round(mapPt.x / half) * half,
+            y: Math.round(mapPt.y / half) * half,
+          }
+        : { x: Math.round(mapPt.x), y: Math.round(mapPt.y) };
+      const draft = {
+        id: 'aoe-draft',
+        type: aoeToolShape,
+        origin,
+        target: origin,
+        rotation: 0,
+        ownerId: currentUser?.id ?? null,
+        ownerName: currentUser?.displayName ?? null,
+      };
+      aoeDraftRef.current = draft;
+      setAoeDraft(draft);
+      setCursor('crosshair');
+
+      const onWinUp = () => {
+        window.removeEventListener('mouseup', onWinUp);
+        if (aoeDraftRef.current) {
+          finalizeAoeDraft(grid);
+          setCursor(spaceRef.current ? 'grab' : 'crosshair');
+        }
+      };
+      window.addEventListener('mouseup', onWinUp);
+      return;
+    }
 
     // DM Fog & Wall manual drawing tools
     if (
@@ -450,20 +629,86 @@ export default function MapStage({ width, height, role, onDeleteSelection }) {
       return;
     }
 
-    if (!(isMiddle || spaceRef.current || (isEmpty && native.button === 0))) {
+    const canStartPan =
+      isMiddle ||
+      spaceRef.current ||
+      (isEmpty && native.button === 0) ||
+      (Boolean(lockedTokenId) &&
+        native.button === 0 &&
+        !fogTool &&
+        selectTool === 'select');
+
+    if (!canStartPan) {
       return;
     }
 
     native.preventDefault();
-    if (isEmpty && native.button === 0) {
+    if (isEmpty && native.button === 0 && !lockedTokenId) {
       canvasStore.getState().clearSelection();
     }
 
-    panRef.current = {
-      start: pointer,
+    if (panCleanupRef.current) {
+      panCleanupRef.current();
+      panCleanupRef.current = null;
+    }
+
+    const panState = {
+      startClientX: native.clientX,
+      startClientY: native.clientY,
       viewport: canvasStore.getState().viewport,
+      lockedTokenId: lockedTokenId && !isMiddle && !spaceRef.current ? lockedTokenId : null,
+      additive: Boolean(native.shiftKey),
+      moved: !lockedTokenId || isMiddle || spaceRef.current,
     };
-    setCursor('grabbing');
+    panRef.current = panState;
+    if (panState.moved) {
+      setCursor('grabbing');
+    }
+
+    const onWindowMouseMove = (ev) => {
+      const current = panRef.current;
+      if (!current) return;
+      const dx = ev.clientX - current.startClientX;
+      const dy = ev.clientY - current.startClientY;
+      if (!current.moved) {
+        if (Math.hypot(dx, dy) <= 4) return;
+        current.moved = true;
+        setCursor('grabbing');
+      }
+      canvasStore.getState().setViewport({
+        x: current.viewport.x + dx,
+        y: current.viewport.y + dy,
+        scale: current.viewport.scale,
+      });
+    };
+
+    const cleanupPan = () => {
+      window.removeEventListener('mousemove', onWindowMouseMove);
+      window.removeEventListener('mouseup', onWindowMouseUp);
+      window.removeEventListener('blur', onWindowMouseUp);
+      panCleanupRef.current = null;
+    };
+
+    const onWindowMouseUp = () => {
+      const finished = panRef.current;
+      panRef.current = null;
+      cleanupPan();
+      setCursor(
+        spaceRef.current
+          ? 'grab'
+          : selectTool === 'lasso' || selectTool === 'ruler' || selectTool === 'aoe'
+            ? 'crosshair'
+            : 'default',
+      );
+      if (finished?.lockedTokenId && !finished.moved) {
+        canvasStore.getState().selectToken(finished.lockedTokenId, finished.additive);
+      }
+    };
+
+    panCleanupRef.current = cleanupPan;
+    window.addEventListener('mousemove', onWindowMouseMove);
+    window.addEventListener('mouseup', onWindowMouseUp);
+    window.addEventListener('blur', onWindowMouseUp);
   };
 
   const handleMouseMove = (event) => {
@@ -474,6 +719,25 @@ export default function MapStage({ width, height, role, onDeleteSelection }) {
 
     const mapPt = screenToMap(canvasStore.getState().viewport, pointer);
     setMouseMapPos(mapPt);
+
+    if (aoeDraftRef.current) {
+      const grid = map?.gridSize || DEFAULT_GRID_SIZE;
+      const altBypass = Boolean(event?.evt?.altKey);
+      const nextTarget = snapAoeTarget(
+        aoeDraftRef.current.type,
+        aoeDraftRef.current.origin,
+        mapPt,
+        grid,
+        { snap: canvasStore.getState().snap && !altBypass },
+      );
+      const nextDraft = {
+        ...aoeDraftRef.current,
+        target: nextTarget,
+      };
+      aoeDraftRef.current = nextDraft;
+      setAoeDraft(nextDraft);
+      return;
+    }
 
     if (rulerDraftRef.current) {
       const grid = map?.gridSize || DEFAULT_GRID_SIZE;
@@ -562,6 +826,12 @@ export default function MapStage({ width, height, role, onDeleteSelection }) {
   };
 
   const endPan = (event) => {
+    if (aoeDraftRef.current) {
+      finalizeAoeDraft(map?.gridSize || DEFAULT_GRID_SIZE);
+      setCursor(spaceRef.current ? 'grab' : 'crosshair');
+      return;
+    }
+
     if (rulerDraftRef.current) {
       if (event?.evt?.button === 2) return;
       rulerDraftRef.current = null;
@@ -598,24 +868,34 @@ export default function MapStage({ width, height, role, onDeleteSelection }) {
     if (draftShape) {
       const current = draftShape;
       setDraftShape(null);
+      const store = canvasStore.getState();
+      const before = { fogShapes: store.fogShapes, walls: store.walls };
+      let added = false;
+      let label = 'fog edit';
       if (
         current.type === 'rect' &&
         Math.abs(current.width) > 8 &&
         Math.abs(current.height) > 8
       ) {
-        canvasStore.getState().addFogShape(current);
+        store.addFogShape(current);
+        added = true;
+        label = 'fog rectangle';
       } else if (current.type === 'circle' && current.radius > 8) {
-        canvasStore.getState().addFogShape(current);
+        store.addFogShape(current);
+        added = true;
+        label = 'fog circle';
       } else if (current.type === 'line' && current.points.length >= 4) {
         const loop = detectClosedLoop(current.points, 45);
         if (loop.isClosed && Array.isArray(loop.points) && loop.points.length >= 6) {
-          canvasStore.getState().addFogShape({
+          store.addFogShape({
             type: 'polygon',
             points: loop.points,
           });
         } else {
-          canvasStore.getState().addFogShape(current);
+          store.addFogShape(current);
         }
+        added = true;
+        label = 'fog brush';
       } else if (
         current.type === 'wall' &&
         Math.hypot(
@@ -623,45 +903,55 @@ export default function MapStage({ width, height, role, onDeleteSelection }) {
           current.p2.y - current.p1.y,
         ) > 8
       ) {
-        canvasStore.getState().addWall({
+        store.addWall({
           p1: current.p1,
           p2: current.p2,
           isDoor: false,
           isOpen: false,
         });
+        added = true;
+        label = 'wall';
       } else if (current.type === 'door') {
         const dist = Math.hypot(
           current.p2.x - current.p1.x,
           current.p2.y - current.p1.y,
         );
         if (dist >= 14) {
-          canvasStore.getState().addWall({
+          store.addWall({
             p1: current.p1,
             p2: current.p2,
             isDoor: true,
             isOpen: false,
             wallId: current.anchorWall?.id ?? null,
           });
+          added = true;
+          label = 'door';
         } else if (current.anchorWall) {
           const wall = current.anchorWall;
           const wallLen = Math.hypot(wall.p2.x - wall.p1.x, wall.p2.y - wall.p1.y);
           const ux = (wall.p2.x - wall.p1.x) / (wallLen || 1);
           const uy = (wall.p2.y - wall.p1.y) / (wallLen || 1);
           const half = Math.min(28, wallLen / 2);
-          canvasStore.getState().addWall({
+          store.addWall({
             p1: { x: Math.round(current.p1.x - ux * half), y: Math.round(current.p1.y - uy * half) },
             p2: { x: Math.round(current.p1.x + ux * half), y: Math.round(current.p1.y + uy * half) },
             isDoor: true,
             isOpen: false,
             wallId: current.anchorWall.id,
           });
+          added = true;
+          label = 'door';
         }
       }
+      if (added) {
+        const afterState = canvasStore.getState();
+        pushFogHistory(
+          before,
+          { fogShapes: afterState.fogShapes, walls: afterState.walls },
+          label,
+        );
+      }
     }
-
-    if (!panRef.current) return;
-    panRef.current = null;
-    setCursor(spaceRef.current ? 'grab' : 'default');
   };
 
   const handleWheel = (event) => {
@@ -677,22 +967,16 @@ export default function MapStage({ width, height, role, onDeleteSelection }) {
     canvasStore.getState().zoomAt(pointer, factor);
   };
 
-  const handleDoubleClick = (event) => {
+  const handleDoubleClick = () => {
     if (fogTool === 'polygon' && polygonDraft.length >= 6) {
-      canvasStore.getState().addFogShape({
-        type: 'polygon',
-        points: polygonDraft,
-      });
-      setPolygonDraft([]);
-      return;
-    }
-    if (event.target === stageRef.current) {
-      canvasStore.getState().fit();
+      handleFinishPolygon();
     }
   };
 
   const gridSize = map?.gridSize ?? DEFAULT_GRID_SIZE;
-  const interactiveTokens = selectTool !== 'lasso' && selectTool !== 'ruler';
+  const interactiveTokens =
+    selectTool !== 'lasso' && selectTool !== 'ruler' && selectTool !== 'aoe';
+  const interactiveAoe = selectTool === 'select' && !fogTool && !panMode;
 
   return (
     <Stage
@@ -702,7 +986,6 @@ export default function MapStage({ width, height, role, onDeleteSelection }) {
       onMouseDown={handleMouseDown}
       onMouseMove={handleMouseMove}
       onMouseUp={endPan}
-      onMouseLeave={endPan}
       onContextMenu={(event) => {
         if (selectTool === 'ruler' || rulerDraftRef.current) {
           event.evt.preventDefault();
@@ -727,6 +1010,12 @@ export default function MapStage({ width, height, role, onDeleteSelection }) {
       <Layer listening={false}>
         {gridVisible && <GridLayer map={map} gridSize={gridSize} />}
       </Layer>
+      <AoeLayer
+        gridSize={gridSize}
+        draftShape={aoeDraft}
+        interactive={interactiveAoe}
+        onCursor={setCursor}
+      />
       <Layer listening={interactiveTokens}>
         <TokenLayer
           map={map}

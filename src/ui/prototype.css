@@ -2310,7 +2310,8 @@
 
 .floating-stack-top-left .workspace-soundboard > header,
 .floating-stack-top-left .initiative-window > header,
-.floating-stack-top-left .notes-window > header {
+.floating-stack-top-left .notes-window > header,
+.floating-stack-top-left .character-sheets-window > header {
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -2321,14 +2322,16 @@
 
 .floating-stack-top-left .workspace-soundboard > header h2,
 .floating-stack-top-left .initiative-window > header h2,
-.floating-stack-top-left .notes-window > header h2 {
+.floating-stack-top-left .notes-window > header h2,
+.floating-stack-top-left .character-sheets-window > header h2 {
   margin: 0;
   font-size: 13px;
 }
 
 .floating-stack-top-left .workspace-soundboard > header .icon-button,
 .floating-stack-top-left .initiative-window > header .icon-button,
-.floating-stack-top-left .notes-window > header .icon-button {
+.floating-stack-top-left .notes-window > header .icon-button,
+.floating-stack-top-left .character-sheets-window > header .icon-button {
   width: 24px;
   height: 24px;
   padding: 0;
@@ -3975,35 +3978,70 @@
   font-size: 11px;
 }
 
-.hakton-app .notes-confirm-backdrop {
+.notes-confirm-backdrop {
   position: fixed;
   inset: 0;
-  z-index: 95;
+  z-index: 220;
   display: grid;
   place-items: center;
-  background: rgba(6, 12, 18, 0.65);
+  padding: 16px;
+  box-sizing: border-box;
+  background: rgba(6, 12, 18, 0.68);
 }
 
-.hakton-app .notes-confirm-dialog {
-  width: min(360px, calc(100vw - 32px));
-  padding: 16px;
+.notes-confirm-dialog {
+  width: min(380px, calc(100vw - 32px));
+  max-width: 100%;
+  box-sizing: border-box;
+  padding: 18px;
   border-radius: 12px;
   border: 1px solid #3c5d6d;
   background: rgba(19, 35, 45, 0.98);
   box-shadow: 0 20px 50px rgba(0, 0, 0, 0.6);
   color: #e2f5f2;
+  font-family: inherit;
 }
 
-.hakton-app .notes-confirm-dialog h3 {
+.notes-confirm-dialog h3 {
   margin: 0 0 8px;
   font-size: 15px;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+  word-break: break-word;
+  white-space: normal;
 }
 
-.hakton-app .notes-confirm-dialog p {
+.notes-confirm-dialog p {
   margin: 0 0 14px;
   font-size: 13px;
   line-height: 1.45;
   color: #b5cfd4;
+  overflow-wrap: anywhere;
+  word-break: break-word;
+  white-space: normal;
+}
+
+.notes-confirm-dialog .form-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+.notes-confirm-dialog .form-actions button {
+  padding: 6px 12px;
+  border-radius: 7px;
+  border: 1px solid #355463;
+  background: rgba(24, 46, 59, 0.9);
+  color: #e2f5f2;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.notes-confirm-dialog .form-actions button.danger {
+  border-color: rgba(214, 92, 92, 0.6);
+  background: rgba(145, 39, 44, 0.85);
+  color: #ffe3e3;
 }
 
 /* Floating Resizable / Minimizable Rich-Text Note Editor Window */
@@ -4446,6 +4484,130 @@
   color: #88acb8;
 }
 
+.ruler-mode-desc {
+  margin: 0;
+  font-size: 11px;
+  line-height: 1.35;
+  color: #b7dfe6;
+  padding: 5px 8px;
+  border-radius: 7px;
+  background: rgba(18, 38, 50, 0.72);
+  border: 1px solid rgba(116, 198, 184, 0.22);
+}
+
+/* AOE Shapes Popover beside the right-hand VTT Utilities sidebar */
+.aoe-settings-popover {
+  position: absolute;
+  top: 108px;
+  right: 54px;
+  width: 236px;
+  background: rgba(11, 23, 31, 0.96);
+  border: 1px solid rgba(116, 198, 184, 0.5);
+  border-radius: 12px;
+  padding: 12px 14px;
+  box-shadow: 0 16px 36px rgba(0, 0, 0, 0.65);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  z-index: 30;
+  pointer-events: auto;
+}
+
+.aoe-shape-group {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.hakton-app .aoe-shape-group button {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  padding: 7px 4px;
+  border-radius: 8px;
+  border: 1px solid rgba(116, 198, 184, 0.3);
+  background: rgba(16, 33, 44, 0.85);
+  color: #9ec0cc;
+  font-size: 11px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.hakton-app .aoe-shape-group button.active {
+  border-color: #74cee0;
+  background: rgba(116, 206, 224, 0.22);
+  color: #eafdff;
+}
+
+.aoe-actions-row {
+  display: flex;
+  gap: 6px;
+}
+
+.hakton-app .aoe-actions-row button {
+  flex: 1;
+  padding: 5px 8px;
+  border-radius: 7px;
+  border: 1px solid rgba(214, 92, 92, 0.55);
+  background: rgba(115, 32, 36, 0.45);
+  color: #ffd1d1;
+  font-size: 11px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.grid-sync-view-section {
+  padding-top: 6px;
+  border-top: 1px solid rgba(76, 124, 142, 0.32);
+}
+
+.hakton-app .grid-sync-view-btn {
+  width: 100%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  padding: 7px 10px;
+  border-radius: 8px;
+  border: 1px solid rgba(116, 206, 224, 0.45);
+  background: rgba(20, 48, 62, 0.88);
+  color: #dff9f6;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.hakton-app .grid-sync-view-btn:hover {
+  border-color: #adfcf9;
+  background: rgba(29, 66, 84, 0.96);
+}
+
+.hakton-app .grid-sync-view-btn.synced {
+  border-color: #6be39b;
+  background: rgba(24, 74, 52, 0.9);
+  color: #caffdf;
+}
+
+.canvas-toast {
+  position: absolute;
+  bottom: 42px;
+  right: 16px;
+  z-index: 36;
+  padding: 6px 12px;
+  border-radius: 999px;
+  background: rgba(11, 24, 32, 0.92);
+  border: 1px solid rgba(173, 252, 249, 0.45);
+  color: #e6fbf8;
+  font-size: 12px;
+  font-weight: 600;
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.45);
+  pointer-events: none;
+}
+
 /* DM Direct Token Ownership Popover */
 .token-owner-popover {
   position: absolute;
@@ -4515,6 +4677,13 @@
   max-height: calc(100vh - 110px);
   display: flex;
   flex-direction: column;
+  overflow: hidden;
+  background: rgba(23, 42, 53, 0.94);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  border: 1px solid #3c5664;
+  border-radius: 12px;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
 }
 
 .hakton-app .character-sheets-body {

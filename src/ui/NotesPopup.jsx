@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { createPortal } from 'react-dom';
 import { notesStore, useNotes } from '../store/notesStore.js';
 import { IconButton } from './Primitives.jsx';
 import ToolIcon from './ToolIcon.jsx';
@@ -354,66 +355,69 @@ export default function NotesPopup({ onClose }) {
         </div>
       </div>
 
-      {confirmDelete && (
-        <div
-          className="notes-confirm-backdrop"
-          onClick={() => setConfirmDelete(null)}
-        >
+      {confirmDelete &&
+        typeof document !== 'undefined' &&
+        createPortal(
           <div
-            className="notes-confirm-dialog"
-            role="alertdialog"
-            aria-label="Confirm delete"
-            onClick={(e) => e.stopPropagation()}
+            className="notes-confirm-backdrop"
+            onClick={() => setConfirmDelete(null)}
           >
-            <h3>
-              {confirmDelete.kind === 'folder'
-                ? 'Are you sure you want to delete this folder?'
-                : 'Are you sure you want to delete this note?'}
-            </h3>
-            {confirmDelete.kind === 'folder' ? (
-              confirmDelete.childCount > 0 ? (
-                <p>
-                  <strong>“{confirmDelete.label}”</strong> is not empty —{' '}
-                  <strong>
-                    {confirmDelete.childCount}{' '}
-                    {confirmDelete.childCount === 1 ? 'note file' : 'note files'}
-                  </strong>{' '}
-                  inside this folder will also be permanently deleted.
-                </p>
+            <div
+              className="notes-confirm-dialog"
+              role="alertdialog"
+              aria-label="Confirm delete"
+              onClick={(e) => e.stopPropagation()}
+            >
+              <h3>
+                {confirmDelete.kind === 'folder'
+                  ? 'Are you sure you want to delete this folder?'
+                  : 'Are you sure you want to delete this note?'}
+              </h3>
+              {confirmDelete.kind === 'folder' ? (
+                confirmDelete.childCount > 0 ? (
+                  <p>
+                    <strong>“{confirmDelete.label}”</strong> is not empty —{' '}
+                    <strong>
+                      {confirmDelete.childCount}{' '}
+                      {confirmDelete.childCount === 1 ? 'note file' : 'note files'}
+                    </strong>{' '}
+                    inside this folder will also be permanently deleted.
+                  </p>
+                ) : (
+                  <p>
+                    Remove empty folder <strong>“{confirmDelete.label}”</strong>?
+                  </p>
+                )
               ) : (
                 <p>
-                  Remove empty folder <strong>“{confirmDelete.label}”</strong>?
+                  Permanently delete <strong>“{confirmDelete.label}”</strong>? This
+                  action cannot be undone.
                 </p>
-              )
-            ) : (
-              <p>
-                Permanently delete <strong>“{confirmDelete.label}”</strong>? This
-                action cannot be undone.
-              </p>
-            )}
-            <div className="form-actions">
-              <button type="button" onClick={() => setConfirmDelete(null)}>
-                Cancel
-              </button>
-              <button
-                type="button"
-                className="danger"
-                onClick={async () => {
-                  const target = confirmDelete;
-                  setConfirmDelete(null);
-                  if (target.kind === 'folder') {
-                    await notesStore.getState().deleteFolder(target.id);
-                  } else {
-                    await notesStore.getState().deleteNote(target.id);
-                  }
-                }}
-              >
-                Yes, delete
-              </button>
+              )}
+              <div className="form-actions">
+                <button type="button" onClick={() => setConfirmDelete(null)}>
+                  Cancel
+                </button>
+                <button
+                  type="button"
+                  className="danger"
+                  onClick={async () => {
+                    const target = confirmDelete;
+                    setConfirmDelete(null);
+                    if (target.kind === 'folder') {
+                      await notesStore.getState().deleteFolder(target.id);
+                    } else {
+                      await notesStore.getState().deleteNote(target.id);
+                    }
+                  }}
+                >
+                  Yes, delete
+                </button>
+              </div>
             </div>
-          </div>
-        </div>
-      )}
+          </div>,
+          document.body,
+        )}
     </aside>
   );
 }

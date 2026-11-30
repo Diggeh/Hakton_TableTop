@@ -13,7 +13,9 @@ import {
 } from '../../shared/events.js';
 import { sessionStore } from '../store/sessionStore.js';
 import { sanitizeRulerPayload } from '../../shared/ruler.js';
+import { sanitizeAoeShape } from '../../shared/aoe.js';
 import { canvasStore } from '../canvas/canvasStore.js';
+import { historyStore } from '../canvas/historyStore.js';
 import { autosave } from '../autosave/index.js';
 import { setAutosaveTransport } from '../autosave/transport.js';
 import { clearIdentity, loadIdentity, saveIdentity } from './identity.js';
@@ -159,6 +161,8 @@ function detachListeners(sock) {
   sock.off(EVENTS.MAP_SELECTED);
   sock.off(EVENTS.MAP_UPDATED);
   sock.off(EVENTS.MAP_DELETED);
+  sock.off(EVENTS.AOE_UPDATED);
+  sock.off(EVENTS.VIEW_SYNCED);
   sock.off(EVENTS.DICE_ROLLED);
   sock.off(EVENTS.AUTOSAVE_SAVED);
   sock.off(EVENTS.AUTOSAVE_ERROR);
@@ -221,6 +225,7 @@ export function disconnect({ forgetIdentity = false } = {}) {
   const state = sessionStore.getState();
   state.setConnection(CONNECTION_STATUS.DISCONNECTED, null);
   state.resetSession();
+  historyStore.getState().clear();
 }
 
 async function ensureHostInternetBridge() {
@@ -809,6 +814,36 @@ export async function connect(options) {
     }
   });
 
+  // Persistent table-synced AOE shapes
+  socket.on(EVENTS.AOE_UPDATED, (payload = {}) => {
+    sessionStore.getState().applyAoeUpdated(payload);
+  });
+
+  // DM one-click camera sync
+  socket.on(EVENTS.VIEW_SYNCED, (payload = {}) => {
+    const centerX = Number(payload?.centerX);
+    const centerY = Number(payload?.centerY);
+    const scale = Number(payload?.scale);
+    if (
+      !Number.isFinite(centerX) ||
+      !Number.isFinite(centerY) ||
+      !Number.isFinite(scale) ||
+      scale <= 0
+    ) {
+      return;
+    }
+    const { viewportSize } = canvasStore.getState();
+    const viewW = viewportSize?.width || (typeof window !== 'undefined' ? window.innerWidth : 0);
+    const viewH = viewportSize?.height || (typeof window !== 'undefined' ? window.innerHeight : 0);
+    if (!viewW || !viewH) return;
+    canvasStore.getState().setViewport({
+      x: Math.round(viewW / 2 - centerX * scale),
+      y: Math.round(viewH / 2 - centerY * scale),
+      scale,
+    });
+    historyStore.getState().showToast('DM synced your view');
+  });
+
   return socket;
 }
 
@@ -1159,4 +1194,90 @@ export function emitRulerUpdate(payload = {}) {
 export function emitRulerClear() {
   if (!socket?.connected) return;
   socket.emit(EVENTS.RULER_CLEAR, {});
+}
+
+/** Create or update a persistent AOE shape (DM or Player) synced with the table. */
+export function upsertAoeShape(shape) {
+  const clean = sanitizeAoeShape(shape);
+  if (!clean) return Promise.resolve({ ok: false, reason: 'invalid_payload' });
+  canvasStore.getState().upsertAoeShapeLocal(clean);
+  return emitWithAck(EVENTS.AOE_UPSERT, { shape: clean }).then((response) => {
+    if (response?.ok && Array.isArray(response.aoeShapes)) {
+      sessionStore.getState().applyAoeUpdated({
+        mapId: sessionStore.getState().map?.id,
+        aoeShapes: response.aoeShapes,
+      });
+      return response;
+    }
+    if (response?.reason === 'disconnected') {
+      return {
+        ok: true,
+        offline: true,
+        shape: clean,
+        aoeShapes: canvasStore.getState().aoeShapes,
+      };
+    }
+    return response;
+  });
+}
+
+/** Remove a persistent AOE shape (DM or Player) by ID. */
+export function deleteAoeShape(id) {
+  if (typeof id !== 'string' || !id) {
+    return Promise.resolve({ ok: false, reason: 'invalid_payload' });
+  }
+  canvasStore.getState().removeAoeShapeLocal(id);
+  return emitWithAck(EVENTS.AOE_DELETE, { id }).then((response) => {
+    if (response?.ok && Array.isArray(response.aoeShapes)) {
+      sessionStore.getState().applyAoeUpdated({
+        mapId: sessionStore.getState().map?.id,
+        aoeShapes: response.aoeShapes,
+      });
+      return response;
+    }
+    if (response?.reason === 'disconnected') {
+      return { ok: true, offline: true, id };
+    }
+    return response;
+  });
+}
+
+/** Clear persistent AOE shapes (`mineOnly` clears only the caller's own shapes). */
+export function clearAoeShapes({ mineOnly = false } = {}) {
+  const store = sessionStore.getState();
+  const userId = store.currentUser?.id;
+  if (!socket?.connected) {
+    const next = mineOnly
+      ? canvasStore
+          .getState()
+          .aoeShapes.filter((s) => s.ownerId && s.ownerId !== userId)
+      : [];
+    store.applyAoeUpdated({ mapId: store.map?.id, aoeShapes: next });
+    return Promise.resolve({ ok: true, offline: true, aoeShapes: next });
+  }
+  return emitWithAck(EVENTS.AOE_CLEAR, { mineOnly }).then((response) => {
+    if (response?.ok && Array.isArray(response.aoeShapes)) {
+      sessionStore.getState().applyAoeUpdated({
+        mapId: sessionStore.getState().map?.id,
+        aoeShapes: response.aoeShapes,
+      });
+    }
+    return response;
+  });
+}
+
+/** DM-only: broadcast current map-space viewport center & zoom to snap players once. */
+export function emitViewSync({ centerX, centerY, scale } = {}) {
+  if (
+    !Number.isFinite(Number(centerX)) ||
+    !Number.isFinite(Number(centerY)) ||
+    !Number.isFinite(Number(scale))
+  ) {
+    return Promise.resolve({ ok: false, reason: 'invalid_payload' });
+  }
+  return emitWithAck(EVENTS.VIEW_SYNC, {
+    centerX: Number(centerX),
+    centerY: Number(centerY),
+    scale: Number(scale),
+  });
 }

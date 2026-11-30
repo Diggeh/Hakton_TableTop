@@ -3,7 +3,9 @@ import assert from 'node:assert/strict';
 
 import {
   RULER_MODES,
+  appendTokenPathPoint,
   measurePolylineDistance,
+  pinTokenPathWaypoint,
   sanitizeRulerPayload,
 } from '../../shared/ruler.js';
 
@@ -65,5 +67,39 @@ describe('Owlbear-style ruler distance modes & payload sanitization', () => {
     assert.equal(clean.feetPerCell, 5);
     assert.equal(clean.color, '#adfcf9');
     assert.equal(clean.shared, false);
+  });
+
+  it('tracks token drag paths around corners, merges collinear stretches, and trims backtracking', () => {
+    const grid = 40;
+    let pts = [{ x: 20, y: 20 }];
+    // Move east 1 cell, then another east cell -> merges collinear into single segment [ (20,20), (100,20) ]
+    pts = appendTokenPathPoint(pts, { x: 60, y: 20 }, grid);
+    pts = appendTokenPathPoint(pts, { x: 100, y: 20 }, grid);
+    assert.equal(pts.length, 2);
+    assert.deepEqual(pts, [
+      { x: 20, y: 20 },
+      { x: 100, y: 20 },
+    ]);
+
+    // Turn south 2 cells -> preserves corner waypoint at (100, 20)
+    pts = appendTokenPathPoint(pts, { x: 100, y: 60 }, grid);
+    pts = appendTokenPathPoint(pts, { x: 100, y: 100 }, grid);
+    assert.equal(pts.length, 3);
+    assert.deepEqual(pts[1], { x: 100, y: 20 });
+    assert.deepEqual(pts[2], { x: 100, y: 100 });
+    assert.equal(measurePolylineDistance(pts, grid, { mode: RULER_MODES.CHEBYSHEV }).totalFeet, 20);
+
+    // Pin corner and move back -> pinned point is preserved
+    pts = pinTokenPathWaypoint(pts);
+    assert.equal(pts[2].pinned, true);
+
+    // Normal unpinned backtrack trims tail back to corner
+    let bt = [
+      { x: 20, y: 20 },
+      { x: 100, y: 20 },
+      { x: 100, y: 60 },
+    ];
+    bt = appendTokenPathPoint(bt, { x: 100, y: 20 }, grid);
+    assert.equal(bt.length, 2);
   });
 });

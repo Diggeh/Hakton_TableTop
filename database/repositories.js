@@ -15,6 +15,7 @@ import {
   MIN_GRID_SIZE,
 } from '../shared/events.js';
 import { normalizeOwnerRole } from '../shared/combat.js';
+import { sanitizeAoeShapes } from '../shared/aoe.js';
 
 const DEFAULT_MAP_WIDTH = 1920;
 const DEFAULT_MAP_HEIGHT = 1080;
@@ -30,6 +31,7 @@ function serializeSceneData(sceneData) {
   const normalized = {
     fogShapes: Array.isArray(sceneData.fogShapes) ? sceneData.fogShapes : [],
     walls: Array.isArray(sceneData.walls) ? sceneData.walls : [],
+    aoeShapes: sanitizeAoeShapes(sceneData.aoeShapes),
   };
   return JSON.stringify(normalized);
 }

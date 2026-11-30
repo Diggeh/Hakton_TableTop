@@ -159,6 +159,23 @@ export function snapPoint(point, grid) {
 }
 
 /**
+ * Snap a character token centre based on its grid footprint (`sizeCells`).
+ * Odd sizes (1x1 = 5 ft, 3x3 = 15 ft) snap to cell centres; even sizes (2x2 = 10 ft, 4x4 = 20 ft)
+ * snap to grid intersections so squares align cleanly with grid lines.
+ */
+export function snapTokenPoint(point, grid, sizeCells = 1) {
+  const safeGrid = Number.isFinite(grid) && grid > 0 ? grid : 35;
+  const cells = Math.max(1, Math.round(Number(sizeCells) || 1));
+  if (cells % 2 === 0) {
+    return {
+      x: Math.round(point.x / safeGrid) * safeGrid,
+      y: Math.round(point.y / safeGrid) * safeGrid,
+    };
+  }
+  return snapPoint(point, safeGrid);
+}
+
+/**
  * Keep a token centre inside the playable map area. Tokens occupy one cell, so
  * their centre can never leave the inner half-cell band.
  */

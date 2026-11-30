@@ -3,6 +3,7 @@ import { useStore } from 'zustand';
 import { CONNECTION_STATUS, ROLES, VOICE_SIGNALING_MODE } from '../../shared/events.js';
 import { normalizeOwnerRole, sanitizeCombat } from '../../shared/combat.js';
 import { canvasStore } from '../canvas/canvasStore.js';
+import { historyStore } from '../canvas/historyStore.js';
 import { parseTimestampMs } from '../ui/chatTimeline.js';
 
 /** Normalize a wire token (camelCase) or raw SQLite row (snake_case). */
@@ -374,7 +375,13 @@ export const sessionStore = createStore((set) => ({
         walls: Array.isArray(snapshot.map.sceneData.walls)
           ? snapshot.map.sceneData.walls
           : [],
+        aoeShapes: Array.isArray(snapshot.map.sceneData.aoeShapes)
+          ? snapshot.map.sceneData.aoeShapes
+          : [],
       });
+    }
+    if (snapshot.map?.id != null) {
+      historyStore.getState().setMapScope(snapshot.map.id);
     }
   },
 
@@ -397,7 +404,9 @@ export const sessionStore = createStore((set) => ({
     canvasStore.getState().setFogState({
       fogShapes: Array.isArray(map?.sceneData?.fogShapes) ? map.sceneData.fogShapes : [],
       walls: Array.isArray(map?.sceneData?.walls) ? map.sceneData.walls : [],
+      aoeShapes: Array.isArray(map?.sceneData?.aoeShapes) ? map.sceneData.aoeShapes : [],
     });
+    historyStore.getState().setMapScope(map?.id ?? null);
   },
 
   applyMapUpdated: (updatedMap) => {
@@ -423,7 +432,49 @@ export const sessionStore = createStore((set) => ({
         walls: Array.isArray(updatedMap.sceneData.walls)
           ? updatedMap.sceneData.walls
           : [],
+        aoeShapes: Array.isArray(updatedMap.sceneData.aoeShapes)
+          ? updatedMap.sceneData.aoeShapes
+          : [],
       });
+    }
+  },
+
+  applyAoeUpdated: ({ mapId, aoeShapes } = {}) => {
+    const cleanShapes = Array.isArray(aoeShapes) ? aoeShapes : [];
+    const activeId = sessionStore.getState().map?.id;
+    set((state) => {
+      const targetId = mapId ?? state.map?.id;
+      const nextMaps = Array.isArray(state.maps)
+        ? state.maps.map((m) =>
+            m.id === targetId
+              ? {
+                  ...m,
+                  sceneData: {
+                    ...(m.sceneData ?? { fogShapes: [], walls: [] }),
+                    aoeShapes: cleanShapes,
+                  },
+                }
+              : m,
+          )
+        : state.maps;
+      const isActive = !state.map || state.map.id === targetId;
+      return {
+        maps: nextMaps,
+        ...(isActive && state.map
+          ? {
+              map: {
+                ...state.map,
+                sceneData: {
+                  ...(state.map.sceneData ?? { fogShapes: [], walls: [] }),
+                  aoeShapes: cleanShapes,
+                },
+              },
+            }
+          : {}),
+      };
+    });
+    if (!activeId || !mapId || activeId === mapId) {
+      canvasStore.getState().setAoeShapes(cleanShapes);
     }
   },
 

@@ -21,6 +21,11 @@ import {
   stripHiddenCombatFields,
 } from '../../shared/combat.js';
 import { sanitizeRulerPayload } from '../../shared/ruler.js';
+import {
+  MAX_AOE_SHAPES,
+  sanitizeAoeShape,
+  sanitizeAoeShapes,
+} from '../../shared/aoe.js';
 import { SessionManager, sanitizeParticipant } from '../session/sessionManager.js';
 import { announceVoicePeerLeft, registerVoiceHandlers } from '../voice/handlers.js';
 
@@ -113,11 +118,12 @@ function parseSceneData(raw) {
     }
   }
   if (!obj || typeof obj !== 'object') {
-    return { fogShapes: [], walls: [] };
+    return { fogShapes: [], walls: [], aoeShapes: [] };
   }
   return {
     fogShapes: Array.isArray(obj.fogShapes) ? obj.fogShapes : [],
     walls: Array.isArray(obj.walls) ? obj.walls : [],
+    aoeShapes: sanitizeAoeShapes(obj.aoeShapes),
   };
 }
 
@@ -261,6 +267,10 @@ export function registerSocketRouter(io, repos, opts = {}) {
     socket.removeAllListeners(EVENTS.STATE_REQUEST);
     socket.removeAllListeners(EVENTS.AUTOSAVE_COMMIT);
     socket.removeAllListeners(EVENTS.SESSION_NETWORK_MODE);
+    socket.removeAllListeners(EVENTS.AOE_UPSERT);
+    socket.removeAllListeners(EVENTS.AOE_DELETE);
+    socket.removeAllListeners(EVENTS.AOE_CLEAR);
+    socket.removeAllListeners(EVENTS.VIEW_SYNC);
 
     // Register autosave after the listener cleanup above, otherwise the cleanup
     // would remove the handler we just attached.
@@ -763,17 +773,20 @@ export function registerSocketRouter(io, repos, opts = {}) {
           'ownerId' in payload ||
           'ownerRole' in payload ||
           'isMap' in payload;
+        const hasResize = 'width' in payload || 'height' in payload;
         const hasAllowedKeys =
           (typeof payload.label === 'string' && payload.label.trim().length > 0) ||
           'light' in payload ||
           'rotation' in payload ||
-          'combat' in payload;
-        const mayEditCombat =
-          !('combat' in payload) ||
-          (!existingWire.locked &&
-            existingWire.ownerRole !== 'dm' &&
-            (!existingWire.ownerId || existingWire.ownerId === socket.data.playerId));
-        if (hasForbiddenKeys || !hasAllowedKeys || !mayEditCombat) {
+          'combat' in payload ||
+          hasResize;
+        const playerControlsToken =
+          !existingWire.locked &&
+          existingWire.ownerRole !== 'dm' &&
+          (!existingWire.ownerId || existingWire.ownerId === socket.data.playerId);
+        const mayEditCombat = !('combat' in payload) || playerControlsToken;
+        const mayResize = !hasResize || (!existingWire.isMap && playerControlsToken);
+        if (hasForbiddenKeys || !hasAllowedKeys || !mayEditCombat || !mayResize) {
           respond({ ok: false, reason: 'forbidden' });
           return;
         }
@@ -815,11 +828,13 @@ export function registerSocketRouter(io, repos, opts = {}) {
       }
       if ('width' in payload) {
         const w = Number(payload.width);
-        patch.width = Number.isFinite(w) && w > 0 ? w : null;
+        const maxDim = existingWire.isMap ? 20000 : 2000;
+        patch.width = Number.isFinite(w) && w > 0 ? clamp(Math.round(w), 16, maxDim) : null;
       }
       if ('height' in payload) {
         const h = Number(payload.height);
-        patch.height = Number.isFinite(h) && h > 0 ? h : null;
+        const maxDim = existingWire.isMap ? 20000 : 2000;
+        patch.height = Number.isFinite(h) && h > 0 ? clamp(Math.round(h), 16, maxDim) : null;
       }
       if ('combat' in payload) {
         const sanitized = sanitizeCombat(payload.combat);
@@ -980,7 +995,8 @@ export function registerSocketRouter(io, repos, opts = {}) {
           !active.image_file &&
           repos.tokens.listByMap(active.id).length === 0 &&
           activeScene.fogShapes.length === 0 &&
-          activeScene.walls.length === 0;
+          activeScene.walls.length === 0 &&
+          activeScene.aoeShapes.length === 0;
 
         if (activeIsEmptyUntitled && repos.maps.update) {
           targetMap = repos.maps.update(active.id, {
@@ -1075,7 +1091,19 @@ export function registerSocketRouter(io, repos, opts = {}) {
         if (Number.isFinite(h) && h > 0) patch.height = Math.round(h);
       }
       if ('sceneData' in payload && payload.sceneData && typeof payload.sceneData === 'object') {
-        patch.sceneData = parseSceneData(payload.sceneData);
+        const currentScene = parseSceneData(target.scene_data ?? target.sceneData);
+        patch.sceneData = parseSceneData({
+          fogShapes:
+            'fogShapes' in payload.sceneData
+              ? payload.sceneData.fogShapes
+              : currentScene.fogShapes,
+          walls:
+            'walls' in payload.sceneData ? payload.sceneData.walls : currentScene.walls,
+          aoeShapes:
+            'aoeShapes' in payload.sceneData
+              ? payload.sceneData.aoeShapes
+              : currentScene.aoeShapes,
+        });
       }
 
       const updated = repos.maps.update(target.id, patch);
@@ -1276,6 +1304,201 @@ export function registerSocketRouter(io, repos, opts = {}) {
       socket.to(room).emit(EVENTS.RULER_CLEAR, {
         senderId: socket.data.playerId,
       });
+    });
+
+    // Persistent AOE shapes (both Players and DM may create, adjust, and delete)
+    socket.on(EVENTS.AOE_UPSERT, (payload = {}, maybeAck) => {
+      const ack = typeof maybeAck === 'function' ? maybeAck : null;
+      const respond = (res) => {
+        if (ack) ack(res);
+      };
+
+      if (!isJoined()) {
+        respond({ ok: false, reason: 'forbidden' });
+        return;
+      }
+      if (!repos?.maps?.update) {
+        respond({ ok: false, reason: 'board_unavailable' });
+        return;
+      }
+
+      const active = currentMap();
+      if (!active) {
+        respond({ ok: false, reason: 'no_map' });
+        return;
+      }
+
+      const rawShape = payload?.shape && typeof payload.shape === 'object' ? payload.shape : payload;
+      const cleanShape = sanitizeAoeShape({
+        ...rawShape,
+        ownerId: rawShape?.ownerId ?? socket.data.playerId,
+        ownerName: rawShape?.ownerName ?? (socket.data.displayName || 'Adventurer'),
+      });
+      if (!cleanShape) {
+        respond({ ok: false, reason: 'invalid_payload' });
+        return;
+      }
+
+      const scene = parseSceneData(active.scene_data ?? active.sceneData);
+      const existingIdx = scene.aoeShapes.findIndex((s) => s.id === cleanShape.id);
+      const nextAoeShapes =
+        existingIdx >= 0
+          ? scene.aoeShapes.map((s, idx) => (idx === existingIdx ? cleanShape : s))
+          : [...scene.aoeShapes, cleanShape].slice(-MAX_AOE_SHAPES);
+
+      const nextScene = {
+        ...scene,
+        aoeShapes: nextAoeShapes,
+      };
+      const updated = repos.maps.update(active.id, { sceneData: nextScene });
+      if (!updated) {
+        respond({ ok: false, reason: 'update_failed' });
+        return;
+      }
+      markBoardDirty(updated, socket.data.playerId);
+
+      const wireScene = parseSceneData(updated.scene_data ?? updated.sceneData);
+      broadcast(EVENTS.AOE_UPDATED, {
+        mapId: updated.id,
+        aoeShapes: wireScene.aoeShapes,
+      });
+      respond({ ok: true, shape: cleanShape, aoeShapes: wireScene.aoeShapes });
+    });
+
+    socket.on(EVENTS.AOE_DELETE, (payload = {}, maybeAck) => {
+      const ack = typeof maybeAck === 'function' ? maybeAck : null;
+      const respond = (res) => {
+        if (ack) ack(res);
+      };
+
+      if (!isJoined()) {
+        respond({ ok: false, reason: 'forbidden' });
+        return;
+      }
+      if (!repos?.maps?.update) {
+        respond({ ok: false, reason: 'board_unavailable' });
+        return;
+      }
+      const targetId = typeof payload?.id === 'string' ? payload.id.trim() : '';
+      if (!targetId) {
+        respond({ ok: false, reason: 'invalid_payload' });
+        return;
+      }
+
+      const active = currentMap();
+      if (!active) {
+        respond({ ok: false, reason: 'no_map' });
+        return;
+      }
+
+      const scene = parseSceneData(active.scene_data ?? active.sceneData);
+      const nextScene = {
+        ...scene,
+        aoeShapes: scene.aoeShapes.filter((s) => s.id !== targetId),
+      };
+      const updated = repos.maps.update(active.id, { sceneData: nextScene });
+      if (!updated) {
+        respond({ ok: false, reason: 'update_failed' });
+        return;
+      }
+      markBoardDirty(updated, socket.data.playerId);
+
+      const wireScene = parseSceneData(updated.scene_data ?? updated.sceneData);
+      broadcast(EVENTS.AOE_UPDATED, {
+        mapId: updated.id,
+        aoeShapes: wireScene.aoeShapes,
+      });
+      respond({ ok: true, id: targetId, aoeShapes: wireScene.aoeShapes });
+    });
+
+    socket.on(EVENTS.AOE_CLEAR, (payload = {}, maybeAck) => {
+      const ack =
+        typeof payload === 'function'
+          ? payload
+          : typeof maybeAck === 'function'
+            ? maybeAck
+            : null;
+      const respond = (res) => {
+        if (ack) ack(res);
+      };
+
+      if (!isJoined()) {
+        respond({ ok: false, reason: 'forbidden' });
+        return;
+      }
+      if (!repos?.maps?.update) {
+        respond({ ok: false, reason: 'board_unavailable' });
+        return;
+      }
+
+      const active = currentMap();
+      if (!active) {
+        respond({ ok: false, reason: 'no_map' });
+        return;
+      }
+
+      const scene = parseSceneData(active.scene_data ?? active.sceneData);
+      const mineOnly = !isDM() || Boolean(payload?.mineOnly);
+      const nextAoeShapes = mineOnly
+        ? scene.aoeShapes.filter(
+            (s) => s.ownerId && s.ownerId !== socket.data.playerId,
+          )
+        : [];
+      const updated = repos.maps.update(active.id, {
+        sceneData: {
+          ...scene,
+          aoeShapes: nextAoeShapes,
+        },
+      });
+      if (!updated) {
+        respond({ ok: false, reason: 'update_failed' });
+        return;
+      }
+      markBoardDirty(updated, socket.data.playerId);
+
+      const wireScene = parseSceneData(updated.scene_data ?? updated.sceneData);
+      broadcast(EVENTS.AOE_UPDATED, {
+        mapId: updated.id,
+        aoeShapes: wireScene.aoeShapes,
+      });
+      respond({ ok: true, aoeShapes: wireScene.aoeShapes });
+    });
+
+    // DM One-Click View Sync: snaps players' cameras once to match DM focus & zoom
+    socket.on(EVENTS.VIEW_SYNC, (payload = {}, maybeAck) => {
+      const ack = typeof maybeAck === 'function' ? maybeAck : null;
+      const respond = (res) => {
+        if (ack) ack(res);
+      };
+
+      if (!isJoined() || !isDM()) {
+        respond({ ok: false, reason: 'forbidden' });
+        return;
+      }
+
+      const centerX = Number(payload?.centerX);
+      const centerY = Number(payload?.centerY);
+      const scale = Number(payload?.scale);
+      if (
+        !Number.isFinite(centerX) ||
+        !Number.isFinite(centerY) ||
+        !Number.isFinite(scale) ||
+        scale <= 0
+      ) {
+        respond({ ok: false, reason: 'invalid_payload' });
+        return;
+      }
+
+      const cleanPayload = {
+        centerX: clamp(centerX, -CANVAS_COORD_LIMIT, CANVAS_COORD_LIMIT),
+        centerY: clamp(centerY, -CANVAS_COORD_LIMIT, CANVAS_COORD_LIMIT),
+        scale: clamp(scale, 0.1, 4),
+        syncedBy: socket.data.displayName || 'Dungeon Master',
+        timestamp: Date.now(),
+      };
+      const room = getSessionRoom(socket.data.sessionId);
+      socket.to(room).emit(EVENTS.VIEW_SYNCED, cleanPayload);
+      respond({ ok: true, ...cleanPayload });
     });
 
     socket.on(EVENTS.CHARACTER_CREATE, (payload = {}, maybeAck) => {
