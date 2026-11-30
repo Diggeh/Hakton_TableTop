@@ -4,7 +4,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { openHandle } from '../../database/index.js';
+import { openHandle, pendingMigrations } from '../../database/index.js';
 import { openDatabaseWithRecovery } from '../../database/recovery.js';
 import {
   createBackup,
@@ -178,6 +178,56 @@ describe('database integrity check, backups, and recovery', () => {
 
     const columns = db.prepare('PRAGMA table_info(dm_records)').all().map((c) => c.name);
     assert.ok(columns.includes('revision'));
+
+    db.close();
+  });
+
+  it('upgrades a pre-merge database with renamed migrations without duplicate column errors', () => {
+    const legacy = openHandle(dbPath);
+    legacy.exec(`CREATE TABLE IF NOT EXISTS schema_migrations (
+      name TEXT PRIMARY KEY,
+      applied_at TEXT NOT NULL DEFAULT (datetime('now'))
+    )`);
+    for (const file of fs.readdirSync(MIGRATIONS_DIR).filter((f) => f.endsWith('.sql')).sort()) {
+      if (file >= '009') break;
+      legacy.exec(fs.readFileSync(path.join(MIGRATIONS_DIR, file), 'utf8'));
+      legacy.prepare('INSERT INTO schema_migrations (name) VALUES (?)').run(file);
+    }
+    const renamedPairs = [
+      ['010_scene_persistence.sql', '009_scene_persistence.sql'],
+      ['011_token_combat.sql', '010_token_combat.sql'],
+      ['012_campaigns_and_notes.sql', '011_campaigns_and_notes.sql'],
+      ['013_token_category_and_preset_cleanup.sql', '012_token_category_and_preset_cleanup.sql'],
+    ];
+    for (const [currentFile, preMergeFile] of renamedPairs) {
+      legacy.exec(fs.readFileSync(path.join(MIGRATIONS_DIR, currentFile), 'utf8'));
+      legacy.prepare('INSERT INTO schema_migrations (name) VALUES (?)').run(preMergeFile);
+    }
+    legacy
+      .prepare('INSERT INTO campaigns (name, campaign_key) VALUES (?, ?)')
+      .run('Existing Campaign', 'existing-campaign');
+    legacy.close();
+
+    const { db, recovery } = openDatabaseWithRecovery({ filePath: dbPath, backupDir });
+
+    assert.equal(recovery.integrityOk, true);
+    assert.deepEqual(recovery.pendingBefore, ['009_whisper_keys.sql']);
+    assert.deepEqual(pendingMigrations(db), []);
+
+    const whisperTable = db
+      .prepare("SELECT name FROM sqlite_master WHERE type = 'table' AND name = 'whisper_public_keys'")
+      .get();
+    assert.ok(whisperTable, '009_whisper_keys.sql table created');
+
+    const appliedNames = db.prepare('SELECT name FROM schema_migrations').all().map((r) => r.name);
+    for (const [currentFile] of renamedPairs) {
+      assert.ok(appliedNames.includes(currentFile), `${currentFile} recorded in schema_migrations`);
+    }
+
+    const surviving = db
+      .prepare('SELECT name, campaign_key FROM campaigns WHERE campaign_key = ?')
+      .get('existing-campaign');
+    assert.equal(surviving?.name, 'Existing Campaign');
 
     db.close();
   });
