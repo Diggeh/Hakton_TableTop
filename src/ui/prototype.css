@@ -2259,6 +2259,8 @@
   gap: 12px;
   max-width: calc(100vw - 76px);
   max-height: calc(100vh - 76px);
+  overflow-y: auto;
+  align-content: flex-start;
   pointer-events: none;
 }
 
@@ -2366,8 +2368,47 @@
   z-index: 10;
   display: flex;
   flex-direction: column;
-  max-height: calc(100vh - 28px);
+  bottom: 12px;
+  max-width: calc(100% - 76px);
+  width: 310px;
+  gap: 8px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  height: fit-content;
+  max-height: calc(100% - 24px);
+}
+
+.floating-stack-right:empty {
+  display: none;
+}
+
+.tabletop-stage:has(.floating-stack-right > *) .floating-stack-top-left {
+  max-width: calc(100% - 400px);
+}
+
+.floating-stack-right > :is(.ruler-settings-popover, .aoe-settings-popover, .grid-settings-popover) {
+  position: static;
+  flex: none;
+  width: 100%;
+}
+
+.floating-stack-right:has(> :nth-child(2)) .chat-window .chat-panel {
+  height: min(360px, 45vh);
+}
+
+.session-ping {
+  position: absolute;
+  bottom: 12px;
+  left: 12px;
+  z-index: 9;
   pointer-events: none;
+  padding: 4px 8px;
+  border: 1px solid #304854;
+  border-radius: 5px;
+  background: #132630;
+  color: #c8e2e7;
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
 }
 
 .floating-stack-right > .floating-popup {

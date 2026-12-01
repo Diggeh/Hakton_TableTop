@@ -27,6 +27,7 @@ import {
 } from './webrtcHostBridge.js';
 import { clearWebRtcAssetCache, isWebRtcUrl } from './webrtcAssets.js';
 import { resolveSessionAssetUrl } from './assetUrl.js';
+import { clearRemoteDrags, receiveRemoteDrag } from '../canvas/remoteDragStore.js';
 
 let socket = null;
 let currentTargetUrl = null;
@@ -150,6 +151,7 @@ function detachListeners(sock) {
   sock.off(EVENTS.SERVER_SHUTDOWN);
   sock.off(EVENTS.SESSION_STATE);
   sock.off(EVENTS.TOKEN_MOVED);
+  sock.off(EVENTS.TOKEN_DRAG);
   sock.off(EVENTS.TOKEN_CREATED);
   sock.off(EVENTS.TOKEN_UPDATED);
   sock.off(EVENTS.TOKEN_DELETED);
@@ -187,6 +189,7 @@ export function getSocket() {
  * @param {{ forgetIdentity?: boolean }} [options]
  */
 export function disconnect({ forgetIdentity = false } = {}) {
+  clearRemoteDrags();
   runDisconnectHooks();
   unbindChat();
   stopInternetHostBridge({ reason: 'Host ended the session.' }).catch(() => {});
@@ -652,6 +655,7 @@ export async function connect(options) {
   });
 
   socket.on('disconnect', (reason) => {
+    clearRemoteDrags();
     const s = sessionStore.getState();
     if (reason === 'io client disconnect') {
       s.setConnection(CONNECTION_STATUS.DISCONNECTED, null);
@@ -756,6 +760,14 @@ export async function connect(options) {
     recordMoveLatency(moveId);
   });
 
+  socket.on(EVENTS.TOKEN_DRAG, (payload = {}) => {
+    const { map, tokens } = sessionStore.getState();
+    if (payload.ids?.length === 0 ||
+        (payload.mapId === map?.id && Number.isFinite(payload.dx) && Number.isFinite(payload.dy))) {
+      receiveRemoteDrag(payload, tokens);
+    }
+  });
+
   socket.on(EVENTS.TOKEN_CREATED, (token) => {
     sessionStore.getState().upsertToken(token);
   });
@@ -769,6 +781,7 @@ export async function connect(options) {
   });
 
   socket.on(EVENTS.MAP_SELECTED, (payload = {}) => {
+    clearRemoteDrags();
     sessionStore.getState().applyMapSelected(payload);
   });
 
@@ -777,6 +790,7 @@ export async function connect(options) {
   });
 
   socket.on(EVENTS.MAP_DELETED, (payload = {}) => {
+    clearRemoteDrags();
     sessionStore.getState().applyMapSelected(payload);
   });
 
@@ -874,6 +888,18 @@ export function requestState() {
           });
         }),
     );
+}
+
+export function emitTokenDrag(preview) {
+  if (!socket?.connected) return;
+  const transport = preview && !preview.ids ? socket.volatile ?? socket : socket;
+  transport.emit(EVENTS.TOKEN_DRAG, preview);
+}
+
+export async function measureSessionPing() {
+  const startedAt = performance.now();
+  const response = await emitWithAck(EVENTS.SESSION_PING, {}, 2500);
+  return response.ok ? Math.round(performance.now() - startedAt) : null;
 }
 
 /** Emit an event and resolve with the server ack (or a timeout result). */

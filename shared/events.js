@@ -42,6 +42,8 @@ export const EVENTS = Object.freeze({
   STATE_REQUEST: 'state:request',
   TOKEN_MOVE: 'token:move',
   TOKEN_MOVED: 'token:moved',
+  TOKEN_DRAG: 'token:drag',
+  SESSION_PING: 'session:ping',
   TOKENS_MOVE: 'tokens:move',
   TOKENS_MOVED: 'tokens:moved',
   TOKEN_CREATE: 'token:create',

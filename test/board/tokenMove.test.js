@@ -126,6 +126,35 @@ describe('token:move realtime pipeline', () => {
     assert.equal(stored.y, 245);
   });
 
+  it('relays permitted group previews without saving them and clears after the final move', async () => {
+    repos.tokens.create({ id: 'tok-locked', mapId: map.id, label: 'Locked', x: 35, y: 35, locked: true });
+    const ping = await emitWithAck(player, EVENTS.SESSION_PING, {});
+    assert.equal(ping.ok, true);
+
+    const started = waitForEvent(dm, EVENTS.TOKEN_DRAG);
+    player.emit(EVENTS.TOKEN_DRAG, { ids: ['tok-free', 'tok-locked'], dx: 10, dy: 20 });
+    const preview = await started;
+    assert.deepEqual(preview.ids, ['tok-free']);
+    assert.equal(preview.mapId, map.id);
+    assert.equal(preview.dx, 10);
+    assert.equal(repos.tokens.get('tok-free').x, 105);
+
+    await new Promise((resolve) => setTimeout(resolve, 80));
+    const offset = waitForEvent(dm, EVENTS.TOKEN_DRAG);
+    player.emit(EVENTS.TOKEN_DRAG, { dx: 25, dy: 50 });
+    assert.equal((await offset).dx, 25);
+    assert.equal(repos.tokens.get('tok-free').x, 105);
+
+    const moved = waitForEvent(dm, EVENTS.TOKEN_MOVED);
+    const finished = waitForEvent(dm, EVENTS.TOKEN_DRAG);
+    const ack = await emitWithAck(player, EVENTS.TOKEN_MOVE, { id: 'tok-free', x: 140, y: 175 });
+    player.emit(EVENTS.TOKEN_DRAG, null);
+    assert.equal(ack.ok, true);
+    assert.equal((await moved).x, 140);
+    assert.deepEqual((await finished).ids, []);
+    assert.equal(repos.tokens.get('tok-free').x, 140);
+  });
+
   it('rejects a move on a token owned by someone else', async () => {
     repos.tokens.create({
       id: 'tok-owned',

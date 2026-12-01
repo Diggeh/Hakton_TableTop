@@ -321,6 +321,15 @@ describe('PeerJS WebRTC Internet Transport (Host Bridge + Client Adapter)', () =
     assert.equal(snapshot.tokens.length, 1);
     assert.equal(snapshot.tokens[0].id, 'tok-hero');
 
+    assert.equal((await emitWithAck(client, EVENTS.SESSION_PING, {})).ok, true);
+    const dragOnDm = onceEvent(dmSocket, EVENTS.TOKEN_DRAG);
+    client.emit(EVENTS.TOKEN_DRAG, { ids: ['tok-hero'], dx: 20, dy: 15 });
+    assert.deepEqual((await dragOnDm).ids, ['tok-hero']);
+    assert.equal(repos.tokens.get('tok-hero').x, 100);
+    const dragCleared = onceEvent(dmSocket, EVENTS.TOKEN_DRAG);
+    client.emit(EVENTS.TOKEN_DRAG, null);
+    assert.deepEqual((await dragCleared).ids, []);
+
     // Token move propagates back to DM
     const movedOnDm = onceEvent(dmSocket, EVENTS.TOKEN_MOVED);
     const moveAck = await new Promise((resolve) => {

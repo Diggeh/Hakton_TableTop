@@ -1,11 +1,40 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useSession } from '../store/sessionStore.js';
 import { VOICE_STATUS, useVoice } from '../store/voiceStore.js';
 import { CONNECTION_STATUS, DEFAULT_PORT, ROLES } from '../../shared/events.js';
 import { encodeInternetCode, encodeRoomCode } from '../../shared/roomCode.js';
-import { toggleInternetBridge } from '../net/socket.js';
+import { measureSessionPing, toggleInternetBridge } from '../net/socket.js';
 import { joinVoiceMesh } from '../net/voice.js';
 import NetworkSettingsDrawer from './NetworkSettingsDrawer.jsx';
+
+export function SessionPing() {
+  const connected = useSession((s) => s.connection === CONNECTION_STATUS.CONNECTED);
+  const [ping, setPing] = useState(null);
+
+  useEffect(() => {
+    setPing(null);
+    if (!connected) return;
+    let cancelled = false;
+    let timer;
+    async function sample() {
+      const latency = await measureSessionPing();
+      if (cancelled) return;
+      setPing(latency);
+      timer = setTimeout(sample, 5000);
+    }
+    void sample();
+    return () => {
+      cancelled = true;
+      clearTimeout(timer);
+    };
+  }, [connected]);
+
+  return (
+    <span className="session-ping" title="Round-trip time to the session host">
+      Ping {connected && ping !== null ? `${ping} ms` : '—'}
+    </span>
+  );
+}
 
 export function VoiceCallJoinBar() {
   const connection = useSession((s) => s.connection);

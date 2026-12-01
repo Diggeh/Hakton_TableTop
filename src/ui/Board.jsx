@@ -63,7 +63,7 @@ export default function Board({
   soundboardId,
   assetTrayCategory = null,
   assetManagerOpen = false,
-  onCloseChat,
+  chatPanel,
   onAction,
   onToggleAssetTray,
   onOpenAssetManager,
@@ -76,6 +76,8 @@ export default function Board({
   const [error, setError] = useState('');
   const [fogMenuOpen, setFogMenuOpen] = useState(false);
   const [gridMenuOpen, setGridMenuOpen] = useState(false);
+  const [rulerMenuOpen, setRulerMenuOpen] = useState(false);
+  const [aoeMenuOpen, setAoeMenuOpen] = useState(false);
   const [renamingTokenId, setRenamingTokenId] = useState(null);
   const [renameDraft, setRenameDraft] = useState('');
   const [ownerMenuOpen, setOwnerMenuOpen] = useState(false);
@@ -806,17 +808,6 @@ export default function Board({
         .catch((e) => setError(e.message));
   }, [displayName, userId, role, hostUrl, campaignId, campaignName]);
 
-  // Right-side Utilities panel exclusivity (#7): opening Chat closes Grid Settings, Ruler & AOE popovers.
-  useEffect(() => {
-    if (!chatOpen) return;
-    setGridMenuOpen(false);
-    const currentTool = canvasStore.getState().selectTool;
-    if (currentTool === 'ruler' || currentTool === 'aoe') {
-      canvasStore.getState().setSelectTool('select');
-    }
-  }, [chatOpen]);
-
-  // Close other right-side popovers whenever Grid Settings opens, or sync timer cleanup
   const viewSyncTimerRef = useRef(null);
   useEffect(() => {
     return () => {
@@ -1832,16 +1823,7 @@ export default function Board({
           label="Text chat"
           aria-pressed={chatOpen}
           aria-expanded={chatOpen}
-          onClick={() => {
-            if (!chatOpen) {
-              setGridMenuOpen(false);
-              const curTool = canvasStore.getState().selectTool;
-              if (curTool === 'ruler' || curTool === 'aoe') {
-                canvasStore.getState().setSelectTool('select');
-              }
-            }
-            onAction('chat');
-          }}
+          onClick={() => onAction('chat')}
         >
           <ToolIcon name="chat" />
         </IconButton>
@@ -1849,9 +1831,9 @@ export default function Board({
           label="Measure distance"
           title="Ruler — drag to measure (Space or Right-click to add waypoint)"
           aria-pressed={!fogTool && selectTool === 'ruler'}
+          aria-expanded={rulerMenuOpen}
           onClick={() => {
-            onCloseChat?.();
-            setGridMenuOpen(false);
+            setRulerMenuOpen(fogTool || selectTool !== 'ruler' || !rulerMenuOpen);
             canvasStore.getState().setFogTool(null);
             canvasStore
               .getState()
@@ -1866,10 +1848,9 @@ export default function Board({
           label="AOE shapes"
           title="AOE Shapes — Cone, Square, and Circle"
           aria-pressed={!fogTool && selectTool === 'aoe'}
-          aria-expanded={!fogTool && selectTool === 'aoe'}
+          aria-expanded={aoeMenuOpen}
           onClick={() => {
-            onCloseChat?.();
-            setGridMenuOpen(false);
+            setAoeMenuOpen(fogTool || selectTool !== 'aoe' || !aoeMenuOpen);
             canvasStore.getState().setFogTool(null);
             canvasStore
               .getState()
@@ -1901,19 +1882,7 @@ export default function Board({
           }
           aria-pressed={gridOn || gridMenuOpen}
           aria-expanded={gridMenuOpen}
-          onClick={() => {
-            setGridMenuOpen((v) => {
-              const next = !v;
-              if (next) {
-                onCloseChat?.();
-                const curTool = canvasStore.getState().selectTool;
-                if (curTool === 'ruler' || curTool === 'aoe') {
-                  canvasStore.getState().setSelectTool('select');
-                }
-              }
-              return next;
-            });
-          }}
+          onClick={() => setGridMenuOpen((open) => !open)}
         >
           <ToolIcon name="grid" />
         </IconButton>
@@ -1976,7 +1945,9 @@ export default function Board({
           </>
         )}
       </nav>
-      {!fogTool && selectTool === 'ruler' && (
+      <div className="floating-stack-right">
+      {chatPanel}
+      {rulerMenuOpen && (
         <div
           className="ruler-settings-popover"
           role="dialog"
@@ -1990,7 +1961,10 @@ export default function Board({
               type="button"
               className="close-menu-btn"
               aria-label="Close ruler tool"
-              onClick={() => canvasStore.getState().setSelectTool('select')}
+              onClick={() => {
+                setRulerMenuOpen(false);
+                if (selectTool === 'ruler') canvasStore.getState().setSelectTool('select');
+              }}
             >
               ×
             </button>
@@ -2053,7 +2027,7 @@ export default function Board({
           </p>
         </div>
       )}
-      {!fogTool && selectTool === 'aoe' && (
+      {aoeMenuOpen && (
         <div
           className="aoe-settings-popover"
           role="dialog"
@@ -2067,7 +2041,10 @@ export default function Board({
               type="button"
               className="close-menu-btn"
               aria-label="Close AOE tool"
-              onClick={() => canvasStore.getState().setSelectTool('select')}
+              onClick={() => {
+                setAoeMenuOpen(false);
+                if (selectTool === 'aoe') canvasStore.getState().setSelectTool('select');
+              }}
             >
               ×
             </button>
@@ -2252,6 +2229,7 @@ export default function Board({
           )}
         </div>
       )}
+      </div>
       {role === 'DM' && (
         <div className="asset-dock-region">
           {assetTrayCategory && (

@@ -8,9 +8,11 @@ import {
 import { sessionStore, useSession } from '../store/sessionStore.js';
 import { canvasStore, useCanvas } from './canvasStore.js';
 import { historyStore } from './historyStore.js';
+import { remoteDragStore } from './remoteDragStore.js';
 import {
   emitRulerClear,
   emitRulerUpdate,
+  emitTokenDrag,
   emitTokenMove,
   resolveAssetUrl,
   updateToken,
@@ -22,6 +24,43 @@ import { useCanvasImage } from './useCanvasImage.js';
 const DEFAULT_COLOR = '#adfcf9';
 const MIN_MAP_SIZE = 80;
 const MIN_PROP_SIZE = 18;
+const DRAG_PREVIEW_INTERVAL = 80;
+
+function useRemoteDrag(nodeRef, id, x, y) {
+  useEffect(() => {
+    let frame;
+    const isLocalDrag = () => canvasStore.getState().draggingIds.includes(id);
+    const update = (current, previous) => {
+      if (current[id] === previous[id]) return;
+      cancelAnimationFrame(frame);
+      const node = nodeRef.current;
+      if (!node || isLocalDrag()) return;
+      const target = current[id];
+      if (!target) {
+        const token = sessionStore.getState().tokens[id];
+        if (token) node.position({ x: token.x, y: token.y });
+        return;
+      }
+      const start = node.position();
+      const startedAt = performance.now();
+      const draw = (now) => {
+        if (isLocalDrag()) return;
+        const progress = Math.min(1, (now - startedAt) / DRAG_PREVIEW_INTERVAL);
+        node.position({
+          x: start.x + (target.x - start.x) * progress,
+          y: start.y + (target.y - start.y) * progress,
+        });
+        if (progress < 1) frame = requestAnimationFrame(draw);
+      };
+      frame = requestAnimationFrame(draw);
+    };
+    const unsubscribe = remoteDragStore.subscribe(update);
+    return () => {
+      unsubscribe();
+      cancelAnimationFrame(frame);
+    };
+  }, [nodeRef, id, x, y]);
+}
 
 function RotateHandleBadge({ x, y, onStartRotate, onCursor }) {
   return (
@@ -109,6 +148,7 @@ const TokenNode = memo(function TokenNode({
   const nodeRef = useRef(null);
   const rotateCleanupRef = useRef(null);
   const resizeCleanupRef = useRef(null);
+  useRemoteDrag(nodeRef, token.id, token.x, token.y);
 
   useEffect(() => {
     return () => {
@@ -957,6 +997,31 @@ export default function TokenLayer({
     canvasStore.getState().selectToken(id, additive);
   }, []);
 
+  useEffect(() => {
+    function clearPreview() {
+      const drag = dragRef.current;
+      if (!drag?.previewSent) return;
+      emitTokenDrag(null);
+      drag.previewSent = false;
+      drag.previewAt = -Infinity;
+      drag.previewX = undefined;
+      drag.previewY = undefined;
+    }
+    window.addEventListener('blur', clearPreview);
+    window.addEventListener('pointercancel', clearPreview);
+    return () => {
+      window.removeEventListener('blur', clearPreview);
+      window.removeEventListener('pointercancel', clearPreview);
+      clearPreview();
+      const drag = dragRef.current;
+      if (!drag) return;
+      drag.cleanupPathListeners?.();
+      canvasStore.getState().setDraggingIds([]);
+      canvasStore.getState().clearDraggingPositions();
+      dragRef.current = null;
+    };
+  }, [map?.id]);
+
   const handleDragStart = useCallback(
     (id, node) => {
       const store = canvasStore.getState();
@@ -1054,6 +1119,8 @@ export default function TokenLayer({
         positions,
         pathPoints,
         lastBroadcastAt: 0,
+        previewAt: -Infinity,
+        previewSent: false,
         cleanupPathListeners,
       };
       store.setDraggingIds(Array.from(positions.keys()));
@@ -1080,6 +1147,20 @@ export default function TokenLayer({
         store.setDraggingPosition(tokenId, nextPos);
       });
 
+      const now = performance.now();
+      const previewX = Math.round(dx);
+      const previewY = Math.round(dy);
+      if (now - drag.previewAt >= DRAG_PREVIEW_INTERVAL && drag.positions.size <= 32 &&
+          (previewX !== (drag.previewX ?? 0) || previewY !== (drag.previewY ?? 0))) {
+        const preview = { dx: previewX, dy: previewY };
+        if (!drag.previewSent) preview.ids = [...drag.positions.keys()];
+        emitTokenDrag(preview);
+        drag.previewAt = now;
+        drag.previewX = previewX;
+        drag.previewY = previewY;
+        drag.previewSent = true;
+      }
+
       if (drag.pathPoints) {
         const snappedMove = snapEnabled && !altKey;
         const candidate = snappedMove
@@ -1096,7 +1177,6 @@ export default function TokenLayer({
             : [...drag.pathPoints, { x: Math.round(leadPos.x), y: Math.round(leadPos.y) }];
         store.setTokenDragRuler({ points: previewPoints, color });
 
-        const now = performance.now();
         if (previewPoints.length >= 2 && now - drag.lastBroadcastAt > 45) {
           drag.lastBroadcastAt = now;
           emitRulerUpdate({
@@ -1185,6 +1265,7 @@ export default function TokenLayer({
       for (const move of moves) {
         emitTokenMove(move.id, move.x, move.y);
       }
+      if (drag.previewSent) emitTokenDrag(null);
     },
     [grid, snapEnabled],
   );

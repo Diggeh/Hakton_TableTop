@@ -11,7 +11,7 @@ import { useSoundboard } from '../audio/useSoundboard.js';
 import { autosave } from '../autosave/index.js';
 import { characterDocument } from '../autosave/documents.js';
 import Board from './Board.jsx';
-import { SessionStatus, LiveRoster, VoiceCallJoinBar } from './SessionStatus.jsx';
+import { SessionPing, SessionStatus, LiveRoster, VoiceCallJoinBar } from './SessionStatus.jsx';
 import AssetsPanel from './AssetsPanel.jsx';
 import ChatPanel from './ChatPanel.jsx';
 import DiceTray, { buildTrayFormula } from './DiceTray.jsx';
@@ -67,19 +67,23 @@ export default function Tabletop({
   onLeave,
   onHostEnded,
 }) {
-  const [activeExtensionPanel, setActiveExtensionPanel] = useState(null);
+  const [extensionPanels, setExtensionPanels] = useState({});
   const [openSheetWindows, setOpenSheetWindows] = useState([]);
   const [chatOpen, setChatOpen] = useState(false);
   const [assetTrayCategory, setAssetTrayCategory] = useState(null);
   const [assetManagerOpen, setAssetManagerOpen] = useState(false);
   const [assetManagerTab, setAssetManagerTab] = useState('Scenes');
 
-  const playersOpen = activeExtensionPanel === 'players';
-  const sheetOpen = activeExtensionPanel === 'sheet';
-  const initiativeOpen = activeExtensionPanel === 'initiative';
-  const notesOpen = activeExtensionPanel === 'notes';
-  const diceOpen = activeExtensionPanel === 'dice';
-  const soundboardOpen = activeExtensionPanel === 'soundboard';
+  const playersOpen = Boolean(extensionPanels.players);
+  const sheetOpen = Boolean(extensionPanels.sheet);
+  const initiativeOpen = Boolean(extensionPanels.initiative);
+  const notesOpen = Boolean(extensionPanels.notes);
+  const diceOpen = Boolean(extensionPanels.dice);
+  const soundboardOpen = Boolean(extensionPanels.soundboard);
+
+  function closeExtension(panel) {
+    setExtensionPanels((open) => ({ ...open, [panel]: false }));
+  }
 
   const hostUrl = role === 'Player' ? (propHostUrl ?? campaign?.hostUrl) : undefined;
   const [scene, setScene] = useState(campaign?.scene || 'Untitled Scene');
@@ -215,13 +219,14 @@ export default function Tabletop({
   }
 
   function closeSoundboard() {
-    setActiveExtensionPanel((cur) => (cur === 'soundboard' ? null : cur));
+    closeExtension('soundboard');
     soundboardTrigger.current?.focus({ preventScroll: true });
   }
 
   return (
     <div className="tabletop" data-role={role}>
       <div className="tabletop-stage">
+        <SessionPing />
         <Board
           displayName={name}
           userId={userId}
@@ -240,19 +245,22 @@ export default function Tabletop({
           soundboardId={soundboardId}
           assetTrayCategory={assetTrayCategory}
           assetManagerOpen={assetManagerOpen}
-          onCloseChat={() => setChatOpen(false)}
+          chatPanel={chatOpen && (
+            <div className="floating-popup chat-window">
+              <ChatPanel preview={false} name={name} onClose={() => setChatOpen(false)} />
+            </div>
+          )}
           onAction={(action, trigger) => {
             if (
               action === 'sheet' ||
               action === 'players' ||
               action === 'initiative' ||
               action === 'notes' ||
-              action === 'dice'
+              action === 'dice' ||
+              action === 'soundboard'
             ) {
-              setActiveExtensionPanel((cur) => (cur === action ? null : action));
-            } else if (action === 'soundboard') {
-              soundboardTrigger.current = trigger;
-              setActiveExtensionPanel((cur) => (cur === 'soundboard' ? null : 'soundboard'));
+              if (action === 'soundboard') soundboardTrigger.current = trigger;
+              setExtensionPanels((open) => ({ ...open, [action]: !open[action] }));
             } else if (action === 'home') {
               setModal('leave');
             } else if (action === 'chat') {
@@ -291,7 +299,7 @@ export default function Tabletop({
                   <h2>Players</h2>
                   <IconButton
                     label="Close players"
-                    onClick={() => setActiveExtensionPanel(null)}
+                    onClick={() => closeExtension('players')}
                   >
                     ×
                   </IconButton>
@@ -309,15 +317,15 @@ export default function Tabletop({
               <CharacterSheetPopup
                 role={role}
                 onOpenSheet={openSheetWindow}
-                onClose={() => setActiveExtensionPanel(null)}
+                onClose={() => closeExtension('sheet')}
               />
             )}
 
             {initiativeOpen && (
-              <InitiativeTracker onClose={() => setActiveExtensionPanel(null)} />
+              <InitiativeTracker onClose={() => closeExtension('initiative')} />
             )}
 
-            {notesOpen && <NotesPopup onClose={() => setActiveExtensionPanel(null)} />}
+            {notesOpen && <NotesPopup onClose={() => closeExtension('notes')} />}
 
             {diceOpen && (
               <aside
@@ -379,19 +387,6 @@ export default function Tabletop({
                 </div>
               </aside>
             )}
-          </div>
-        )}
-
-        {chatOpen && (
-          <div className="floating-stack-right">
-            <div className="floating-popup chat-window">
-              <ChatPanel
-                preview={false}
-                name={name}
-                hidden={!chatOpen}
-                onClose={() => setChatOpen(false)}
-              />
-            </div>
           </div>
         )}
 

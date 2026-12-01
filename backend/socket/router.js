@@ -328,6 +328,52 @@ export function registerSocketRouter(io, repos, opts = {}) {
 
     const currentMap = () => resolveActiveMap(socket.data.sessionId);
 
+    let dragPreview = null;
+    let lastPreviewAt = -Infinity;
+    const clearDragPreview = () => {
+      if (!dragPreview) return;
+      const { room, senderId } = dragPreview;
+      dragPreview = null;
+      socket.to(room).emit(EVENTS.TOKEN_DRAG, { senderId, ids: [] });
+    };
+
+    socket.on(EVENTS.SESSION_PING, (_payload, ack) => {
+      if (isJoined() && typeof ack === 'function') ack({ ok: true });
+    });
+
+    socket.on(EVENTS.TOKEN_DRAG, (draft) => {
+      if (!isJoined()) return;
+      if (draft === null) {
+        clearDragPreview();
+        lastPreviewAt = -Infinity;
+        return;
+      }
+      if (!Number.isFinite(draft?.dx) || !Number.isFinite(draft?.dy)) return;
+      const now = Date.now();
+      if (now - lastPreviewAt < (Array.isArray(draft.ids) ? 35 : 60)) return;
+      lastPreviewAt = now;
+
+      let ids;
+      if (Array.isArray(draft.ids)) {
+        if (!draft.ids.length || draft.ids.length > 32) return;
+        const mapId = currentMap()?.id;
+        ids = [...new Set(draft.ids)].filter((id) => {
+          const token = typeof id === 'string' && repos?.tokens?.get?.(id);
+          return token && token.map_id === mapId && !token.locked &&
+            (isDM() || (!token.is_map && (!token.owner_id || token.owner_id === socket.data.playerId)));
+        });
+        clearDragPreview();
+        if (!ids.length) return;
+        dragPreview = { room: getSessionRoom(socket.data.sessionId), senderId: socket.data.playerId, mapId };
+      }
+      if (!dragPreview) return;
+      const { room, senderId, mapId } = dragPreview;
+      const dx = clamp(Math.round(draft.dx), -2 * CANVAS_COORD_LIMIT, 2 * CANVAS_COORD_LIMIT);
+      const dy = clamp(Math.round(draft.dy), -2 * CANVAS_COORD_LIMIT, 2 * CANVAS_COORD_LIMIT);
+      const recipients = socket.to(room);
+      (ids ? recipients : recipients.volatile).emit(EVENTS.TOKEN_DRAG, { senderId, mapId, ids, dx, dy });
+    });
+
     /** Queue a server-built board snapshot for the mutated campaign. */
     const markBoardDirty = (map, updatedBy) => {
       const campaignId = map?.campaign_id;
@@ -474,6 +520,7 @@ export function registerSocketRouter(io, repos, opts = {}) {
 
       const leaveResult = sessionManager.leaveSession(socket.id);
       if (leaveResult) {
+        clearDragPreview();
         const room = getSessionRoom(leaveResult.session.id);
         socket.leave(room);
         socket.data.playerId = null;
@@ -1634,6 +1681,7 @@ export function registerSocketRouter(io, repos, opts = {}) {
     });
 
     socket.on('disconnect', (reason) => {
+      clearDragPreview();
       const disconnectResult = sessionManager.handleDisconnect(socket.id);
       if (!disconnectResult) return;
 
