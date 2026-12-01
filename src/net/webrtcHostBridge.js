@@ -406,6 +406,19 @@ export class WebRtcHostBridge {
     }
 
     try {
+      const readSharedImage = globalThis.window?.hakton?.assets?.readSharedImage;
+      if (safePath.startsWith('/assets/') && typeof readSharedImage === 'function') {
+        const { mimeType, bytes } = await readSharedImage(safePath);
+        this.#send(conn, {
+          t: 'asset:res',
+          reqId,
+          ok: true,
+          mimeType,
+          base64: uint8ToBase64(new Uint8Array(bytes)),
+        });
+        return;
+      }
+
       const response = await this.fetchImpl(`${this.localUrl}${safePath}`);
       if (!response.ok) {
         this.#send(conn, {

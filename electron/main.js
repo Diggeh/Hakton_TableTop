@@ -16,6 +16,7 @@ import {
 import { createAssetService } from '../backend/assetService.js';
 import { registerAssetIpcHandlers } from './assetIpc.js';
 import { DEFAULT_PORT } from '../shared/events.js';
+import { MAX_ASSET_BYTES, sanitizeProxyAssetPath } from '../src/net/webrtcProtocol.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const DEV_URL = process.env.VITE_DEV_SERVER_URL; // set by `npm run dev`
@@ -75,6 +76,33 @@ function buildServerInfo() {
 function registerIpcHandlers() {
   ipcMain.on('hakton:quit', (event) => {
     if (mainWindow && event.senderFrame === mainWindow.webContents.mainFrame) app.quit();
+  });
+
+  ipcMain.handle('hakton:assets:read-shared-image', async (event, requestedPath) => {
+    const assetPath = sanitizeProxyAssetPath(requestedPath);
+    if (!mainWindow || event.senderFrame !== mainWindow.webContents.mainFrame ||
+        !server || !assetPath?.startsWith('/assets/')) {
+      throw new Error('Map image is not available from the local host.');
+    }
+    // Use the embedded server's loopback address directly. Renderer fetches
+    // can be blocked by browser network rules before reaching this endpoint.
+    const response = await fetch(new URL(assetPath, server.localUrl), {
+      redirect: 'error',
+      signal: AbortSignal.timeout(12_000),
+    });
+    if (!response.ok) {
+      await response.body?.cancel();
+      throw new Error(`Host returned ${response.status} for asset.`);
+    }
+    const mimeType = response.headers.get('content-type');
+    const size = Number(response.headers.get('content-length'));
+    if (!mimeType?.startsWith('image/') || !Number.isSafeInteger(size) || size <= 0 || size > MAX_ASSET_BYTES) {
+      await response.body?.cancel();
+      throw new Error(size > MAX_ASSET_BYTES
+        ? 'Asset exceeds 25 MiB P2P transfer limit.'
+        : 'Host did not return an image file.');
+    }
+    return { mimeType, bytes: await response.arrayBuffer() };
   });
 
   ipcMain.handle('hakton:user:has-account', () => ({

@@ -65,6 +65,7 @@
       "database/**",
       "storage/**",
       "shared/**",
+      "src/net/webrtcProtocol.js",
       "package.json"
     ],
     "asarUnpack": [

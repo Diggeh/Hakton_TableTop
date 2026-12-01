@@ -19,35 +19,33 @@ export function useCanvasImage(url) {
 
     let cancelled = false;
     const element = new window.Image();
+    const viaRoomCode = isWebRtcUrl(url);
+    const fail = (reason) => {
+      if (cancelled) return;
+      console.warn('[Hakton] Board image failed:', viaRoomCode ? 'room-code transfer' : 'direct image load', reason);
+      setImage(null);
+      setStatus('error');
+    };
     element.decoding = 'async';
     element.onload = () => {
       if (cancelled) return;
       setImage(element);
       setStatus('loaded');
     };
-    element.onerror = () => {
-      if (cancelled) return;
-      setImage(null);
-      setStatus('error');
-    };
+    element.onerror = () => fail('The image could not be loaded or decoded.');
     setStatus('loading');
 
-    if (isWebRtcUrl(url)) {
+    if (viaRoomCode) {
       resolveWebRtcAssetBlobUrl(url, getSocket())
         .then((blobUrl) => {
           if (cancelled) return;
           if (!blobUrl) {
-            setImage(null);
-            setStatus('error');
+            fail('No asset was returned by the room connection.');
             return;
           }
           element.src = blobUrl;
         })
-        .catch(() => {
-          if (cancelled) return;
-          setImage(null);
-          setStatus('error');
-        });
+        .catch((error) => fail(error?.message || 'Asset request failed.'));
     } else {
       element.src = url;
     }

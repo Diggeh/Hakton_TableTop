@@ -37,6 +37,7 @@ contextBridge.exposeInMainWorld('hakton', {
     deleteNote: (id, ownerId) => ipcRenderer.invoke('hakton:notes:delete-note', { id, ownerId }),
   },
   assets: {
+    readSharedImage: (path) => ipcRenderer.invoke('hakton:assets:read-shared-image', path),
     list: (filters = {}) => ipcRenderer.invoke('hakton:assets:list', filters),
     get: (id) => ipcRenderer.invoke('hakton:assets:get', { id }),
     selectFiles: (options = {}) => ipcRenderer.invoke('hakton:assets:select-files', options),
