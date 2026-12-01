@@ -1,6 +1,6 @@
 {
   "name": "hakton",
-  "productName": "Hakton",
+  "productName": "Untitled VTT",
   "version": "0.1.0",
   "description": "Private native desktop VTT and voice comms for D&D 5e.",
   "private": true,
@@ -54,7 +54,7 @@
   },
   "build": {
     "appId": "com.hakton.app",
-    "productName": "Hakton",
+    "productName": "Untitled VTT",
     "directories": {
       "output": "release"
     },
@@ -72,12 +72,15 @@
       "**/node_modules/better-sqlite3/**"
     ],
     "win": {
+      "icon": "src/public/untitled-vtt.png",
       "target": "nsis"
     },
     "mac": {
+      "icon": "src/public/untitled-vtt.png",
       "target": "dmg"
     },
     "linux": {
+      "icon": "src/public/untitled-vtt.png",
       "target": "AppImage"
     }
   }

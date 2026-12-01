@@ -665,10 +665,20 @@
     serif;
   letter-spacing: 1px;
 }
-.start-screen h1 .brand-mark {
-  width: 62px;
-  height: 62px;
-  color: #a2dcd0;
+.app-logo {
+  display: block;
+  width: 110px;
+  aspect-ratio: 1.6;
+  object-fit: cover;
+  /* Turn the dark ink white and blend away the inverted paper background. */
+  filter: grayscale(1) invert(1) contrast(1.35);
+  mix-blend-mode: screen;
+}
+.start-screen .app-logo {
+  width: min(260px, 100%);
+}
+.app-header .app-logo {
+  width: 82px;
 }
 .start-actions {
   width: 250px;

@@ -418,7 +418,7 @@ export default function VideoCallStrip() {
 
     try {
       const targetDoc = childWin.document;
-      targetDoc.title = 'Hakton — Voice & Video Call';
+      targetDoc.title = 'Untitled VTT — Voice & Video Call';
       copyStylesToPopout(targetDoc);
       targetDoc.documentElement.className = 'hakton-popout-html';
       targetDoc.body.className = 'hakton-app hakton-popout-body';

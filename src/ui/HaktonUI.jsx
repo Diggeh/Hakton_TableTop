@@ -10,6 +10,16 @@ import NetworkSettingsDrawer from './NetworkSettingsDrawer.jsx';
 import './hakton.css';
 import './prototype.css';
 
+function AppLogo({ decorative = false }) {
+  return (
+    <img
+      className="app-logo"
+      src={`${import.meta.env.BASE_URL}untitled-vtt.png`}
+      alt={decorative ? '' : 'Untitled VTT'}
+    />
+  );
+}
+
 const LOCAL_USERS_KEY = 'hakton:local-users:v1';
 const LOCAL_ACTIVE_USER_KEY = 'hakton:active-user-id:v1';
 const LOCAL_CAMPAIGNS_KEY = 'hakton:campaigns:v1';
@@ -357,13 +367,12 @@ export default function HaktonUI() {
         <main className="account-screen" aria-label="Account setup">
           <div className="account-card">
             <div className="account-brand">
-              <Mark />
-              <span>HAKTON</span>
+              <AppLogo />
             </div>
             <h1>
               {authMode === 'create'
                 ? 'Create Your Account'
-                : 'Sign In to Hakton'}
+                : 'Sign In to Untitled VTT'}
             </h1>
             <p className="account-subtitle">
               {authMode === 'create'
@@ -448,9 +457,8 @@ export default function HaktonUI() {
       ) : (
         <>
           <header className="app-header">
-            <button className="brand" onClick={() => setScreen('home')}>
-              <Mark />
-              <span>HAKTON</span>
+            <button className="brand" aria-label="Untitled VTT home" onClick={() => setScreen('home')}>
+              <AppLogo decorative />
             </button>
             <button className="profile" onClick={() => setModal('profile')}>
               <span className="avatar">
@@ -463,8 +471,7 @@ export default function HaktonUI() {
           {screen === 'home' ? (
             <main className="start-screen">
               <h1>
-                <Mark />
-                <span>Hakton</span>
+                <AppLogo />
               </h1>
               {hostNotice && (
                 <div className="session-ended-banner" role="status">

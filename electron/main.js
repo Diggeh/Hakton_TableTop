@@ -1,5 +1,6 @@
 import { app, BrowserWindow, dialog, ipcMain, session, shell } from 'electron';
 import path from 'node:path';
+import { mkdirSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { checkpoint } from '../database/index.js';
 import { openDatabaseWithRecovery } from '../database/recovery.js';
@@ -20,6 +21,14 @@ import { MAX_ASSET_BYTES, sanitizeProxyAssetPath } from '../src/net/webrtcProtoc
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const DEV_URL = process.env.VITE_DEV_SERVER_URL; // set by `npm run dev`
+const APP_ICON = path.join(__dirname, '../dist/untitled-vtt.png');
+
+// Keep the original Chromium profile and campaign database after the rename.
+if (!app.commandLine.hasSwitch('user-data-dir')) {
+  const dataPath = path.join(app.getPath('appData'), 'Hakton');
+  mkdirSync(dataPath, { recursive: true });
+  app.setPath('userData', dataPath);
+}
 
 let db = null;
 let repos = null;
@@ -410,6 +419,8 @@ async function bootstrap() {
 
 function createWindow() {
   mainWindow = new BrowserWindow({
+    title: 'Untitled VTT',
+    icon: APP_ICON,
     width: 1440,
     height: 900,
     minWidth: 960,
@@ -443,7 +454,8 @@ function createWindow() {
           minHeight: 200,
           backgroundColor: '#0b1924',
           autoHideMenuBar: true,
-          title: 'Hakton — Voice & Video Call',
+          title: 'Untitled VTT — Voice & Video Call',
+          icon: APP_ICON,
           alwaysOnTop: false,
           webPreferences: {
             contextIsolation: true,
