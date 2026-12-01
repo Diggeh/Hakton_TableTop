@@ -37,6 +37,16 @@ export function createHttpApp({
   const app = express();
   app.disable?.('x-powered-by');
 
+  // The desktop host loads its UI from file:// (Origin: null). Its room-code
+  // relay must read the image bytes, which requires CORS even though <img> works.
+  const allowAssetRead = (req, res) => {
+    const origin = req.headers.origin;
+    res.vary('Origin');
+    if (origin === 'null' || /^http:\/\/(?:localhost|127\.0\.0\.1):5173$/.test(origin ?? '')) {
+      res.setHeader('Access-Control-Allow-Origin', origin);
+    }
+  };
+
   app.get('/health', (_req, res) =>
     res.json({
       ok: true,
@@ -95,6 +105,7 @@ export function createHttpApp({
             .json({ ok: false, error: { code: 'E_ASSET_FILE_MISSING', message: 'Stored asset file is unavailable' } });
         }
 
+        allowAssetRead(req, res);
         res.setHeader('Content-Type', asset.mimeType || 'application/octet-stream');
         res.setHeader('Content-Length', String(st.size));
         res.setHeader('X-Content-Type-Options', 'nosniff');
@@ -125,6 +136,7 @@ export function createHttpApp({
       express.static(storage.uploadsDir, {
         maxAge: '1h',
         setHeaders: (res) => {
+          allowAssetRead(res.req, res);
           res.setHeader('X-Content-Type-Options', 'nosniff');
           res.setHeader('Cross-Origin-Resource-Policy', 'cross-origin');
         },

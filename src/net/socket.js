@@ -26,6 +26,7 @@ import {
   stopInternetHostBridge,
 } from './webrtcHostBridge.js';
 import { clearWebRtcAssetCache, isWebRtcUrl } from './webrtcAssets.js';
+import { resolveSessionAssetUrl } from './assetUrl.js';
 
 let socket = null;
 let currentTargetUrl = null;
@@ -98,17 +99,11 @@ function recordMoveLatency(moveId) {
  * Keeps `/assets/maps/...` working in dev (Vite :5173) and packaged file://.
  */
 export function resolveAssetUrl(assetPath) {
-  if (!assetPath) return null;
-  if (/^(https?:|data:|blob:)/i.test(assetPath)) return assetPath;
-
   const base =
     currentTargetUrl ||
     socket?.io?.uri ||
     (typeof window !== 'undefined' ? window.location?.origin : null);
-  if (!base) return assetPath;
-  const normalizedBase = String(base).replace(/\/+$/, '');
-  const normalizedPath = assetPath.startsWith('/') ? assetPath : `/${assetPath}`;
-  return `${normalizedBase}${normalizedPath}`;
+  return resolveSessionAssetUrl(assetPath, base);
 }
 
 /**

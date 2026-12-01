@@ -18,6 +18,9 @@ import { createVoiceStore, VOICE_STATUS } from '../../src/store/voiceStore.js';
 import { VoiceMeshManager } from '../../src/net/voiceMesh.js';
 import { FakeDocument, FakePeerNetwork, FakeStream } from './voiceFakes.js';
 import { CHAT_EVENTS } from '../../shared/chatEvents.js';
+import { createAssetService } from '../../backend/assetService.js';
+import { resolveSessionAssetUrl } from '../../src/net/assetUrl.js';
+import { clearWebRtcAssetCache, resolveWebRtcAssetBlobUrl } from '../../src/net/webrtcAssets.js';
 
 class FakeDataConnection extends EventEmitter {
   constructor(network, ownerPeer, remotePeerId) {
@@ -210,12 +213,19 @@ describe('PeerJS WebRTC Internet Transport (Host Bridge + Client Adapter)', () =
       localUrl: server.localUrl,
       createPeer: fakeNet.createHostPeer,
       createLocalSocket: (url, opts) => createClient(url, opts),
+      // Node fetch lacks the desktop renderer's CORS enforcement.
+      fetchImpl: async (url) => {
+        const response = await fetch(url, { headers: { Origin: 'null' } });
+        if (response.ok) assert.equal(response.headers.get('access-control-allow-origin'), 'null');
+        return response;
+      },
     });
     const started = await bridge.start();
     assert.equal(started.ok, true);
   });
 
   afterEach(async () => {
+    clearWebRtcAssetCache();
     await bridge?.stop();
     dmSocket?.disconnect();
     await stopServer();
@@ -229,6 +239,48 @@ describe('PeerJS WebRTC Internet Transport (Host Bridge + Client Adapter)', () =
       'webrtc://hakton-net-7h9k42m1',
     );
     assert.equal(resolveTargetUrl('192.168.1.5:3001'), 'http://192.168.1.5:3001');
+  });
+
+  it('loads DM-imported map art for players over LAN and room codes, including saved snapshots', async () => {
+    const png = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+jRZkAAAAASUVORK5CYII=', 'base64');
+    const catalog = createAssetService({ storage, repos, getBaseUrl: () => 'http://127.0.0.1:3001' });
+    const asset = await catalog.uploadFromBuffer({ type: 'map', category: 'maps', buffer: png, originalName: 'battle-map.png' });
+    assert.match(asset.url, /^http:\/\/127\.0\.0\.1:3001\/assets\//);
+
+    // The catalog URL's origin is the DM's device, not the player's host address.
+    const lanResponse = await fetch(resolveSessionAssetUrl(asset.url, server.localUrl));
+    assert.equal(lanResponse.status, 200);
+    assert.deepEqual(Buffer.from(await lanResponse.arrayBuffer()), png);
+
+    const targetUrl = `webrtc://${bridge.peerId}`;
+    const client = createWebRtcSocket(targetUrl, { createPeer: fakeNet.createClientPeer, reconnectionAttempts: 1 });
+    try {
+      await new Promise((resolve, reject) => {
+        client.once('connect', resolve);
+        client.once('connect_error', reject);
+        client.connect();
+      });
+      const join = await emitWithAck(client, EVENTS.SESSION_JOIN, { sessionId: DEFAULT_SESSION_ID, displayName: 'MapPlayer', role: ROLES.PLAYER });
+      assert.equal(join.success, true);
+
+      const received = onceEvent(client, EVENTS.TOKEN_CREATED);
+      const created = await emitWithAck(dmSocket, EVENTS.TOKEN_CREATE, { label: 'Battle map', isMap: true, imageUrl: asset.url, width: 600, height: 400 });
+      assert.equal(created.ok, true);
+      const token = await received;
+      assert.equal(token.imageUrl, asset.url);
+
+      const blobUrl = await resolveWebRtcAssetBlobUrl(resolveSessionAssetUrl(token.imageUrl, targetUrl), client);
+      const image = await fetch(blobUrl);
+      assert.equal(image.headers.get('content-type'), 'image/png');
+      assert.deepEqual(Buffer.from(await image.arrayBuffer()), png);
+
+      const saved = await emitWithAck(client, EVENTS.STATE_REQUEST, {});
+      assert.equal(saved.ok, true);
+      const savedToken = saved.state.tokens.find((item) => item.id === token.id);
+      assert.equal(resolveSessionAssetUrl(savedToken.imageUrl, targetUrl), `${targetUrl}/assets/${asset.id}/file`);
+    } finally {
+      client.disconnect();
+    }
   });
 
   it('connects a remote player over WebRTC DataChannel, strips hostToken, syncs state/moves/chat, and serves chunked >32KiB assets', async () => {
