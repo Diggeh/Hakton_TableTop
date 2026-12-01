@@ -1135,7 +1135,7 @@ export default function TokenLayer({
 
       const leadPos = { x: node.x(), y: node.y() };
       const store = canvasStore.getState();
-      store.setDraggingPosition(id, leadPos);
+      const livePositions = { [id]: leadPos };
 
       const dx = leadPos.x - drag.leadStart.x;
       const dy = leadPos.y - drag.leadStart.y;
@@ -1144,8 +1144,9 @@ export default function TokenLayer({
         const other = nodesRef.current.get(tokenId);
         const nextPos = { x: start.x + dx, y: start.y + dy };
         if (other) other.position(nextPos);
-        store.setDraggingPosition(tokenId, nextPos);
+        livePositions[tokenId] = nextPos;
       });
+      store.setDraggingPositions(livePositions);
 
       const now = performance.now();
       const previewX = Math.round(dx);
@@ -1177,7 +1178,7 @@ export default function TokenLayer({
             : [...drag.pathPoints, { x: Math.round(leadPos.x), y: Math.round(leadPos.y) }];
         store.setTokenDragRuler({ points: previewPoints, color });
 
-        if (previewPoints.length >= 2 && now - drag.lastBroadcastAt > 45) {
+        if (previewPoints.length >= 2 && now - drag.lastBroadcastAt >= 100) {
           drag.lastBroadcastAt = now;
           emitRulerUpdate({
             points: previewPoints,

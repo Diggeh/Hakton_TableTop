@@ -718,7 +718,7 @@ export default function MapStage({ width, height, role, onDeleteSelection }) {
     if (!pointer) return;
 
     const mapPt = screenToMap(canvasStore.getState().viewport, pointer);
-    setMouseMapPos(mapPt);
+    if (fogTool === 'door' || fogTool === 'polygon') setMouseMapPos(mapPt);
 
     if (aoeDraftRef.current) {
       const grid = map?.gridSize || DEFAULT_GRID_SIZE;

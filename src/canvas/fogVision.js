@@ -272,11 +272,17 @@ export function subtractOpenDoorsFromWalls(walls = [], openDoors = []) {
   return result;
 }
 
+let cachedCollisionWalls;
+
 /**
  * Combines explicit walls and doors with auto-generated perimeter walls from fog shapes.
  * Open doors geometrically carve passages through collinear walls and fog boundaries.
  */
 export function getAllCollisionWalls(explicitWalls = [], fogShapes = []) {
+  // The canvas store replaces these arrays when the scene geometry changes.
+  if (cachedCollisionWalls?.walls === explicitWalls && cachedCollisionWalls?.fog === fogShapes) {
+    return cachedCollisionWalls.segments;
+  }
   const list = Array.isArray(explicitWalls) ? explicitWalls : [];
   const openDoors = list.filter((w) => w && w.isDoor && w.isOpen);
   const closedDoors = list.filter((w) => w && w.isDoor && !w.isOpen);
@@ -285,7 +291,9 @@ export function getAllCollisionWalls(explicitWalls = [], fogShapes = []) {
 
   const carvedExplicit = subtractOpenDoorsFromWalls(explicitSolidWalls, openDoors);
   const carvedAuto = subtractOpenDoorsFromWalls(autoWalls, openDoors);
-  return [...closedDoors, ...carvedExplicit, ...carvedAuto];
+  const segments = [...closedDoors, ...carvedExplicit, ...carvedAuto];
+  cachedCollisionWalls = { walls: explicitWalls, fog: fogShapes, segments };
+  return segments;
 }
 
 /**

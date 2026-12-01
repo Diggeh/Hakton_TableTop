@@ -326,9 +326,20 @@ describe('PeerJS WebRTC Internet Transport (Host Bridge + Client Adapter)', () =
     client.emit(EVENTS.TOKEN_DRAG, { ids: ['tok-hero'], dx: 20, dy: 15 });
     assert.deepEqual((await dragOnDm).ids, ['tok-hero']);
     assert.equal(repos.tokens.get('tok-hero').x, 100);
+
+    // A busy channel drops replaceable previews but keeps ping and cleanup.
+    const skippedRulers = [];
+    const recordRuler = (event) => skippedRulers.push(event);
+    dmSocket.on(EVENTS.RULER_UPDATE, recordRuler);
+    client.conn.dataChannel = { bufferedAmount: 128 * 1024 };
+    client.emit(EVENTS.RULER_UPDATE, { points: [{ x: 0, y: 0 }, { x: 70, y: 70 }] });
+    assert.equal((await emitWithAck(client, EVENTS.SESSION_PING, {})).ok, true);
     const dragCleared = onceEvent(dmSocket, EVENTS.TOKEN_DRAG);
     client.emit(EVENTS.TOKEN_DRAG, null);
     assert.deepEqual((await dragCleared).ids, []);
+    assert.deepEqual(skippedRulers, []);
+    dmSocket.off(EVENTS.RULER_UPDATE, recordRuler);
+    client.conn.dataChannel = { bufferedAmount: 0 };
 
     // Token move propagates back to DM
     const movedOnDm = onceEvent(dmSocket, EVENTS.TOKEN_MOVED);

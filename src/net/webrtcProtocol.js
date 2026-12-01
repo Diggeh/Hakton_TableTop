@@ -1,3 +1,5 @@
+import { EVENTS } from '../../shared/events.js';
+
 /**
  * Pure-JS framing, chunking, and asset-path sanitization for the PeerJS DataChannel tunnel.
  * Works identically in Electron renderer, browser, and `node:test`.
@@ -8,6 +10,14 @@ export const MAX_CHUNK_CHARS = 32 * 1024;
 export const MAX_ASSET_BYTES = 25 * 1024 * 1024;
 export const MAX_PENDING_CHUNKS = 2048;
 const STALE_ASSEMBLY_MS = 30_000;
+
+/** Skip stale movement samples before they pile up behind reliable events. */
+export function shouldSkipMotionFrame(connection, event, payload) {
+  const isPreview =
+    (event === EVENTS.TOKEN_DRAG && payload && !payload.ids) ||
+    (event === EVENTS.RULER_UPDATE && payload?.shared !== false);
+  return isPreview && (connection?.bufferSize > 0 || connection?.dataChannel?.bufferedAmount >= 64 * 1024);
+}
 
 /**
  * Validates and normalizes a relative asset/audio path allowed over the WebRTC proxy.

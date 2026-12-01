@@ -1202,17 +1202,25 @@ export function emitDiceRoll(roll, { senderName, animate = true } = {}) {
 }
 
 /** Broadcasts the user's active ruler measurement ephemerally to peers. */
+let lastRulerUpdateAt = -Infinity;
+
 export function emitRulerUpdate(payload = {}) {
+  if (!socket?.connected) return;
+  if (payload.shared === false) {
+    if (Number.isFinite(lastRulerUpdateAt)) emitRulerClear();
+    return;
+  }
+  const now = performance.now();
+  if (now - lastRulerUpdateAt < 100) return;
   const sanitized = sanitizeRulerPayload(payload);
-  if (!sanitized || !socket?.connected) return;
-  socket.emit(EVENTS.RULER_UPDATE, {
-    ...sanitized,
-    shared: payload.shared !== false,
-  });
+  if (!sanitized) return;
+  lastRulerUpdateAt = now;
+  (socket.volatile ?? socket).emit(EVENTS.RULER_UPDATE, sanitized);
 }
 
 /** Clears this user's active ruler measurement for remote peers. */
 export function emitRulerClear() {
+  lastRulerUpdateAt = -Infinity;
   if (!socket?.connected) return;
   socket.emit(EVENTS.RULER_CLEAR, {});
 }

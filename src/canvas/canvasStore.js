@@ -297,10 +297,7 @@ export const canvasStore = createStore((set, get) => {
     setDraggingIds: (ids) =>
       set({ draggingIds: Array.isArray(ids) ? ids : [] }),
 
-    setDraggingPosition: (id, pos) =>
-      set((state) => ({
-        draggingPositions: { ...state.draggingPositions, [id]: pos },
-      })),
+    setDraggingPositions: (draggingPositions) => set({ draggingPositions }),
 
     clearDraggingPositions: () => set({ draggingPositions: {} }),
 

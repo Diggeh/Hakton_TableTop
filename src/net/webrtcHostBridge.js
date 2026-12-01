@@ -7,6 +7,7 @@ import {
   createFrameAssembler,
   encodeFrames,
   sanitizeProxyAssetPath,
+  shouldSkipMotionFrame,
   uint8ToBase64,
 } from './webrtcProtocol.js';
 
@@ -103,6 +104,7 @@ export class WebRtcHostBridge {
 
   #send(conn, message) {
     if (!conn || conn.open === false) return false;
+    if (message.t === 'event' && shouldSkipMotionFrame(conn, message.event, message.args[0])) return true;
     try {
       const frames = encodeFrames(message, this.#nextChunkId);
       for (const frame of frames) {

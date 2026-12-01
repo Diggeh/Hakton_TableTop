@@ -1,6 +1,6 @@
 import { EVENTS } from '../../shared/events.js';
 import { buildInternetPeerOptions } from './networkConfig.js';
-import { createFrameAssembler, encodeFrames } from './webrtcProtocol.js';
+import { createFrameAssembler, encodeFrames, shouldSkipMotionFrame } from './webrtcProtocol.js';
 
 const DEFAULT_RECONNECTION_ATTEMPTS = 5;
 const DEFAULT_RECONNECTION_DELAY = 1200;
@@ -152,6 +152,8 @@ export class WebRtcSocketAdapter extends MiniEmitter {
 
   #sendFrame(message) {
     if (!this.conn || !this.connected) return false;
+    if (message.t === 'emit' && message.ackId == null &&
+        shouldSkipMotionFrame(this.conn, message.event, message.args[0])) return true;
     try {
       const frames = encodeFrames(message, this.#nextChunkId);
       for (const frame of frames) {

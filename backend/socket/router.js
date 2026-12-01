@@ -1325,6 +1325,7 @@ export function registerSocketRouter(io, repos, opts = {}) {
       }
     });
 
+    let lastRulerAt = -Infinity;
     socket.on(EVENTS.RULER_UPDATE, (rawPayload = {}) => {
       if (!isJoined()) return;
       const room = getSessionRoom(socket.data.sessionId);
@@ -1332,9 +1333,13 @@ export function registerSocketRouter(io, repos, opts = {}) {
         socket.to(room).emit(EVENTS.RULER_CLEAR, { senderId: socket.data.playerId });
         return;
       }
+      const now = Date.now();
+      if (now - lastRulerAt < 75) return;
+      lastRulerAt = now;
       const clean = sanitizeRulerPayload(rawPayload);
       if (!clean) return;
-      socket.to(room).emit(EVENTS.RULER_UPDATE, {
+      const recipients = socket.to(room);
+      (recipients.volatile ?? recipients).emit(EVENTS.RULER_UPDATE, {
         senderId: socket.data.playerId,
         senderName: socket.data.displayName || 'Adventurer',
         role: socket.data.role || ROLES.PLAYER,
@@ -1347,6 +1352,7 @@ export function registerSocketRouter(io, repos, opts = {}) {
 
     socket.on(EVENTS.RULER_CLEAR, () => {
       if (!isJoined()) return;
+      lastRulerAt = -Infinity;
       const room = getSessionRoom(socket.data.sessionId);
       socket.to(room).emit(EVENTS.RULER_CLEAR, {
         senderId: socket.data.playerId,
