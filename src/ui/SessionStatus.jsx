@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useSession } from '../store/sessionStore.js';
 import { VOICE_STATUS, useVoice } from '../store/voiceStore.js';
 import { CONNECTION_STATUS, DEFAULT_PORT, ROLES } from '../../shared/events.js';
@@ -100,6 +100,9 @@ export function SessionStatus() {
   const server = useSession((s) => s.serverInfo);
   const bridge = useSession((s) => s.internetBridge);
   const [copiedKey, setCopiedKey] = useState(null);
+  const [copyFailed, setCopyFailed] = useState(false);
+  const copyTimer = useRef(null);
+  useEffect(() => () => clearTimeout(copyTimer.current), []);
 
   const isHost = Boolean(user?.isHost || user?.role === ROLES.DM);
   const lanIp = server?.lanIps?.[0] || '127.0.0.1';
@@ -111,13 +114,22 @@ export function SessionStatus() {
     encodeInternetCode(`${server?.sessionId || 'default'}:${lanIp}:${port}`);
   const bridgeStatus = bridge?.status || 'offline';
 
-  function copyCode(key, value) {
+  async function copyCode(key, value) {
     if (!value) return;
-    navigator.clipboard?.writeText(value).catch(() => {});
-    setCopiedKey(key);
-    setTimeout(() => {
-      setCopiedKey((current) => (current === key ? null : current));
-    }, 1800);
+    clearTimeout(copyTimer.current);
+    setCopiedKey(null);
+    setCopyFailed(false);
+    try {
+      if (window.hakton?.copyRoomCode) {
+        if (!await window.hakton.copyRoomCode(value)) throw new Error('Could not copy room code');
+      } else {
+        await navigator.clipboard.writeText(value);
+      }
+      setCopiedKey(key);
+      copyTimer.current = setTimeout(() => setCopiedKey(null), 1800);
+    } catch {
+      setCopyFailed(true);
+    }
   }
 
   return (
@@ -166,6 +178,7 @@ export function SessionStatus() {
           )}
         </div>
       </div>
+      {copyFailed && <p className="internet-bridge-error" role="alert">Couldn’t copy the room code.</p>}
       {bridge?.error && bridgeStatus === 'error' && (
         <p className="internet-bridge-error" role="alert">
           {bridge.error}

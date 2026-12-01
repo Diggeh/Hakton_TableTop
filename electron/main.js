@@ -1,4 +1,4 @@
-import { app, BrowserWindow, dialog, ipcMain, session, shell } from 'electron';
+import { app, BrowserWindow, clipboard, dialog, ipcMain, session, shell } from 'electron';
 import path from 'node:path';
 import { mkdirSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
@@ -85,6 +85,13 @@ function buildServerInfo() {
 function registerIpcHandlers() {
   ipcMain.on('hakton:quit', (event) => {
     if (mainWindow && event.senderFrame === mainWindow.webContents.mainFrame) app.quit();
+  });
+
+  ipcMain.handle('hakton:clipboard:copy-room-code', (event, code) => {
+    if (!mainWindow || event.senderFrame !== mainWindow.webContents.mainFrame ||
+        typeof code !== 'string' || !/^[a-z0-9-]{1,128}$/i.test(code)) return false;
+    clipboard.writeText(code);
+    return true;
   });
 
   ipcMain.handle('hakton:assets:read-shared-image', async (event, requestedPath) => {
