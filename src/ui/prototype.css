@@ -1,0 +1,6013 @@
+/* Scrying Pool, refined: midnight workspace, slate tools, mineral map surface.
+   Layout follows the prototype; color and scale are purpose-built for desktop play. */
+.hakton-app {
+  --surface: #172630;
+  --raised: #223640;
+  --line: #354c57;
+  --muted: #9bafb7;
+  --ink: #e4eceb;
+  background: #0d171f;
+  color: var(--ink);
+}
+.hakton-app button {
+  border-radius: 6px;
+  color: var(--ink);
+  border-color: transparent;
+  background: #263b46;
+}
+.hakton-app button:hover:not(:disabled) {
+  background: #344f5b;
+  border-color: #669eaa;
+}
+.hakton-app button.primary {
+  background: #86c9bd;
+  border-color: #86c9bd;
+}
+.hakton-app button.primary:hover {
+  background: #a3e1d4;
+}
+.hakton-app button[aria-pressed='true'] {
+  background: #2c5557;
+  color: #b4e7dd;
+}
+.hakton-app :focus-visible {
+  outline-color: #a3e1d4;
+}
+.hakton-app input,
+.hakton-app textarea,
+.hakton-app select {
+  background: #101f28;
+  border-color: #354c57;
+  color: #e4eceb;
+}
+.hakton-app input::placeholder,
+.hakton-app textarea::placeholder {
+  color: #8a9da5;
+}
+.hakton-app label {
+  color: #b4c3c8;
+}
+.hakton-app .icon-button {
+  background: transparent;
+  border: 0;
+  width: 29px;
+  height: 29px;
+  padding: 5px;
+}
+.app-header {
+  height: 56px;
+  padding: 0 28px;
+  border: 0;
+  color: #e4eceb;
+}
+.hakton-app .profile {
+  color: #e4eceb;
+}
+.screen-home .app-header .brand {
+  visibility: hidden;
+}
+.start-screen {
+  width: min(560px, calc(100% - 48px));
+  min-height: 0;
+  margin: max(20px, calc((100vh - 500px) / 2)) auto 0;
+  position: relative;
+}
+.campaign-screen {
+  height: calc(100% - 80px);
+  margin: 0 auto;
+  padding: 16px 0;
+  overflow: auto;
+}
+.page-top .text-button,
+.page-top .preview-label {
+  color: #a8bdc5;
+  font-size: 12px;
+}
+.page-title {
+  display: block;
+  margin: 16px 0 12px;
+}
+.page-title h1 {
+  color: #edf2ed;
+  font-size: 18px;
+}
+.segmented {
+  background: #16252f;
+  display: flex;
+}
+.segmented button {
+  flex: 1;
+  color: #a8bdc5;
+  background: transparent;
+}
+.segmented button[aria-pressed='true'] {
+  color: #e4eceb;
+  background: #a2dcd0;
+}
+.campaign-layout {
+  display: block;
+}
+.campaign-list {
+  display: flex;
+  flex-direction: column;
+  min-height: 260px;
+  background: #172630;
+  overflow: auto;
+}
+.hakton-app .campaign-row {
+  border-bottom: 1px solid #2c414b;
+  border-radius: 5px;
+  min-width: 0;
+  flex: 0 0 auto;
+}
+.campaign-row.selected {
+  background: #26444c;
+}
+.campaign-row.selected strong {
+  color: #b6e7de;
+}
+.campaign-monogram {
+  border-radius: 3px;
+  font:
+    18px Georgia,
+    serif;
+}
+.hakton-app .add-campaign {
+  width: auto;
+  min-width: 160px;
+  margin-top: auto;
+}
+.tabletop {
+  background: #0d171f;
+}
+.table-header {
+  background: transparent;
+  border: 0;
+  padding: 0 20px;
+  color: #dbe6e7;
+  gap: 16px;
+}
+.table-header .brand {
+  font-size: 13px;
+}
+.table-header .brand-mark {
+  width: 24px;
+  height: 24px;
+}
+.table-title {
+  flex-direction: row;
+  align-items: baseline;
+  gap: 12px;
+}
+.table-title span {
+  color: #90a8b2;
+}
+.table-header-actions select {
+  background: #172a35;
+  border: 1px solid #304854;
+  color: #c7deeb;
+  font-size: 11px;
+  padding: 5px 8px;
+}
+.table-header-actions .icon-button {
+  color: #a2dcd0;
+}
+.player-list-window {
+  grid-column: 1;
+  grid-row: 1;
+  align-self: start;
+  margin-top: 37px;
+  background: #192c37;
+}
+.player-list-window header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-left: 3px;
+}
+.player-list-window h2 {
+  font-weight: 600;
+}
+.player-list-window .icon-button {
+  height: 22px;
+  width: 22px;
+  font-size: 16px;
+}
+.player-list-content {
+  display: flex;
+  flex-direction: column;
+}
+.player-list-content button {
+  justify-content: space-between;
+}
+.player-host small {
+  font-size: 9px;
+}
+.dice-window {
+  grid-column: 1;
+  grid-row: 2;
+  align-self: start;
+  max-height: 100%;
+  overflow: auto;
+}
+.dice-window .dice-tray {
+  margin: 0;
+  border: 0;
+  border-radius: 8px;
+}
+.dice-well {
+  background: #0e2029;
+  border-radius: 5px;
+  display: grid;
+  place-items: center;
+}
+.dice-options {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+}
+.hakton-app .dice-options button {
+  min-width: 0;
+  padding: 0;
+}
+.dice-fields {
+  gap: 5px;
+  margin-bottom: 5px;
+}
+.dice-fields label {
+  font-size: 9px;
+}
+.dice-fields input {
+  padding: 3px;
+  margin-top: 2px !important;
+}
+.dice-tray select {
+  font-size: 10px;
+  padding: 3px;
+}
+.hakton-app .dice-submit {
+  margin-top: 5px;
+  border: 0;
+}
+.canvas-window {
+  grid-column: 2;
+  grid-row: 1;
+  min-width: 0;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+.scene-bar {
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  margin: 0 0 6px;
+  width: max-content;
+  max-width: 100%;
+}
+.hakton-app .scene-bar button {
+  background: transparent;
+  color: #a8bec5;
+}
+.hakton-app .scene-bar button[aria-pressed='true'] {
+  color: #0e2529;
+  background: #a2dcd0;
+}
+.board {
+  border: 1px solid #526b6a;
+  min-height: 0;
+}
+.board-host,
+.board-viewport {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+}
+.board-caption {
+  background: transparent;
+  border: 0;
+  padding: 0;
+  color: #9bafb7;
+  gap: 6px;
+  pointer-events: none;
+}
+.board-caption strong {
+  font-weight: 400;
+}
+.scene-indicator {
+  display: none;
+}
+.extension-toolbar,
+.utility-toolbar,
+.asset-launcher {
+  position: absolute;
+  display: flex;
+  z-index: 2;
+  background: #172e39;
+  padding: 2px;
+  gap: 1px;
+}
+.extension-toolbar {
+  border-radius: 12px;
+}
+.hakton-app .extension-toolbar .icon-button,
+.hakton-app .utility-toolbar .icon-button,
+.hakton-app .asset-launcher .icon-button {
+  width: 28px;
+  height: 26px;
+  padding: 5px;
+  border-radius: 8px;
+  color: #c9dadc;
+}
+.utility-toolbar {
+  flex-direction: column;
+  align-items: center;
+  border-radius: 13px;
+}
+.toolbar-divider {
+  width: 18px;
+  border-top: 1px solid #3a535e;
+  margin: 3px 0;
+}
+.hakton-app .zoom-value {
+  font-size: 9px;
+  width: 28px;
+  padding: 3px 0;
+  background: transparent;
+}
+.asset-launcher {
+  left: 50%;
+  transform: translateX(-50%);
+}
+.board-scale {
+  bottom: 10px;
+  right: 12px;
+  background: transparent;
+  color: #425b58;
+  font-size: 10px;
+}
+.assets-panel > header {
+  border: 0;
+  padding: 0 8px;
+  gap: 8px;
+}
+.assets-panel > header h2 {
+  display: none;
+}
+.assets-panel .tabs {
+  min-width: 0;
+}
+.hakton-app .assets-panel .tabs button {
+  color: #b1c5ca;
+}
+.hakton-app .assets-panel .tabs button[aria-selected='true'] {
+  color: #e4eceb;
+  border-color: #86c9bd;
+}
+.asset-search input {
+  background: #11232c;
+}
+.asset-thumbnail {
+  color: #c9dddd;
+}
+.mini-plan {
+  border-color: #97b5bd;
+  outline-color: #527281;
+}
+.asset-items {
+  gap: 12px;
+  overflow-x: auto;
+}
+.chat-window {
+  grid-column: 3;
+  grid-row: 1 / 3;
+  align-self: start;
+  margin-top: 37px;
+  min-width: 0;
+}
+.chat-window .chat-panel {
+  position: static;
+  width: 100% !important;
+  min-width: 0;
+  max-width: none;
+  min-height: 250px;
+  max-height: min(70vh, 600px);
+  resize: vertical;
+  overflow: auto;
+}
+.chat-panel .tabs {
+  border-color: #304752;
+}
+.hakton-app .chat-panel .tabs button {
+  color: #99b3bd;
+}
+.hakton-app .chat-panel .tabs button[aria-selected='true'] {
+  color: #b7e8db;
+  border-color: #8acfc2;
+}
+.log-divider {
+  display: none;
+}
+.message p {
+  margin-top: 5px;
+}
+.chat-composer .preview-label {
+  margin-bottom: 4px;
+}
+.chat-composer textarea {
+  min-height: 40px;
+}
+.chat-composer > div {
+  margin-top: 4px;
+}
+.recipient {
+  padding: 6px 10px;
+}
+.chat-reopen {
+  width: 100%;
+}
+.hakton-app dialog {
+  width: 500px;
+}
+.hakton-app dialog > header {
+  padding: 10px 16px;
+}
+.hakton-app dialog::backdrop {
+  background: #050d16cc;
+}
+.dialog-body {
+  padding: 20px;
+}
+.campaign-info {
+  margin: -20px;
+}
+.campaign-cover {
+  height: 150px;
+  margin: 7px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+}
+.campaign-cover .brand-mark {
+  width: 55px;
+  height: 55px;
+}
+.campaign-cover > span {
+  font:
+    20px Georgia,
+    serif;
+}
+.campaign-info-body {
+  padding: 14px 22px 22px;
+}
+.campaign-info-body .chapter {
+  margin-bottom: 12px;
+}
+.campaign-info-body > p {
+  line-height: 1.7;
+}
+.campaign-info-meta {
+  margin-top: 12px;
+}
+.detail-actions {
+  margin-top: 24px;
+}
+.detail-actions button {
+  border-radius: 18px;
+  padding: 6px 20px;
+  font-size: 12px;
+}
+.leave-prompt {
+  text-align: center;
+  max-width: 280px;
+  margin: 15px auto 25px !important;
+  font-size: 16px;
+}
+.leave-actions {
+  justify-content: center;
+  gap: 28px;
+}
+.leave-actions button {
+  width: 90px;
+  border-radius: 18px;
+}
+.character-detail {
+  color: #86c9bd;
+}
+.prepared-dice {
+  color: #86c9bd;
+}
+.reference-row,
+.reference-entry,
+.hakton-app dl > div {
+  border-color: #304752;
+}
+.reference-entry p {
+  color: #b4c3c8;
+}
+@media (max-width: 1100px) {
+  .dice-window {
+    width: 108px;
+  }
+  .hakton-app .dice-options button {
+    width: 25px;
+    height: 25px;
+  }
+  .scene-bar {
+    gap: 0;
+    padding: 0 3px;
+  }
+  .hakton-app .scene-bar button {
+    padding: 3px 7px;
+    font-size: 10px;
+  }
+  .assets-panel .tabs button {
+    padding: 6px !important;
+  }
+  .table-title {
+    max-width: none;
+  }
+}
+@media (max-height: 730px) {
+  .dice-well {
+    height: 35px;
+  }
+  .dice-tray h2 {
+    margin-bottom: 4px;
+  }
+  .dice-window .dice-tray {
+    padding: 6px;
+  }
+  .dice-options {
+    margin: 4px 0;
+    gap: 2px;
+  }
+  .hakton-app .dice-options button {
+    height: 22px;
+    width: 25px;
+  }
+  .chat-window .chat-panel {
+    height: 330px;
+    max-height: calc(100vh - 110px);
+  }
+  .campaign-cover {
+    height: 110px;
+  }
+  .start-screen {
+    height: 350px;
+    margin-top: 15px;
+  }
+}
+@media (max-width: 800px) {
+  .chat-window {
+    position: fixed;
+    right: 12px;
+    top: 60px;
+    z-index: 5;
+    width: 218px;
+  }
+  .dice-window {
+    width: 90px;
+  }
+  .scene-bar {
+    overflow: auto;
+  }
+  .page-title {
+    display: block;
+  }
+}
+/* Compact dice controls match the separate tray, without hiding its action. */
+.roll-modes {
+  display: flex;
+  gap: 4px;
+  margin-bottom: 4px;
+}
+.hakton-app .roll-modes button {
+  flex: 1;
+  font-size: 9px;
+}
+.hakton-app .dice-submit {
+  min-height: 22px;
+  padding: 3px;
+}
+.chat-window .message {
+  display: grid;
+  grid-template-columns: 23px minmax(0, 1fr);
+  gap: 8px;
+}
+.message-avatar {
+  width: 23px;
+  height: 23px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  font-size: 10px;
+}
+.message > .message-body {
+  display: block;
+}
+.message-meta {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 6px;
+}
+.hakton-app .tabs button[aria-selected='true'] {
+  color: #abe3d7;
+  border-bottom-color: #8acfc2;
+}
+.hakton-app .notice {
+  color: #b4c3c8;
+}
+.hakton-app .danger {
+  color: #f2f5ee;
+}
+/* Final hierarchy and sizing: rounded window geometry, sharper working controls. */
+.hakton-app {
+  font-size: 14px;
+  --aqua: #a2dcd0;
+  scrollbar-color: #49636d #192c37;
+  scrollbar-width: thin;
+}
+.hakton-app button.primary {
+  color: #102d31;
+  font-weight: 600;
+}
+.hakton-app button:disabled {
+  opacity: 0.42;
+}
+.hakton-app input,
+.hakton-app textarea,
+.hakton-app select {
+  border-radius: 5px;
+}
+.hakton-app .brand {
+  color: #a2dcd0;
+}
+.start-screen {
+  background: transparent;
+  height: 430px;
+  border-radius: 0;
+}
+.start-screen h1 {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 20px;
+  padding: 0;
+  background: transparent;
+  color: #e8efeb;
+  font:
+    46px Georgia,
+    serif;
+  letter-spacing: 1px;
+}
+.app-logo {
+  display: block;
+  width: 110px;
+  aspect-ratio: 1.6;
+  object-fit: cover;
+  /* Turn the dark ink white and blend away the inverted paper background. */
+  filter: grayscale(1) invert(1) contrast(1.35);
+  mix-blend-mode: screen;
+}
+.start-screen .app-logo {
+  width: min(260px, 100%);
+}
+.app-header .app-logo {
+  width: 82px;
+}
+.start-actions {
+  width: 250px;
+  margin-top: 34px;
+  gap: 10px;
+}
+.start-actions button {
+  border-radius: 5px;
+  min-height: 42px;
+  font-size: 14px;
+  justify-content: space-between;
+  padding: 9px 15px;
+  background: #203540;
+  color: #dce9e7;
+}
+.start-actions button > span {
+  display: inline;
+  color: #8fb7b8;
+}
+.start-actions button.quiet {
+  justify-content: center;
+  color: #a1b5be;
+  background: transparent;
+}
+.start-actions button.primary > span {
+  color: #214a49;
+}
+.campaign-screen {
+  width: min(440px, calc(100% - 48px));
+  padding-top: 32px;
+}
+.page-title {
+  margin-top: 24px;
+}
+.page-title h1 {
+  font:
+    25px Georgia,
+    serif;
+  margin-bottom: 18px;
+}
+.segmented {
+  border: 1px solid #304752;
+  border-radius: 7px;
+  padding: 4px;
+}
+.segmented button {
+  min-height: 32px;
+  font-size: 13px;
+}
+.segmented button[aria-pressed='true'] {
+  background: #305250;
+  color: #bcf0e1;
+}
+.campaign-list {
+  height: min(430px, calc(100vh - 270px));
+  border-radius: 9px;
+  border: 1px solid #304752;
+  padding: 12px;
+}
+.hakton-app .campaign-row {
+  padding: 14px 8px;
+}
+.campaign-row strong {
+  font-size: 14px;
+  font-weight: 500;
+}
+.campaign-row small {
+  font-size: 12px;
+}
+.campaign-monogram {
+  border: 1px solid #507782;
+  color: #b9e0db;
+  background: #25434e;
+  font-size: 21px;
+  width: 52px;
+  height: 52px;
+}
+.hakton-app .add-campaign {
+  align-self: stretch;
+  border-radius: 5px;
+  border: 1px solid #41606c;
+  padding: 8px 16px;
+  color: #b9dad9;
+  font-size: 13px;
+  background: #203843;
+}
+.table-header {
+  height: 54px;
+}
+.table-title strong {
+  font-size: 14px;
+  font-weight: 500;
+}
+.table-title span {
+  font-size: 12px;
+}
+.player-list-window {
+  border-radius: 8px;
+  padding: 9px;
+  border: 1px solid #304752;
+}
+.player-list-window h2 {
+  font-size: 12px;
+}
+.player-list-content {
+  gap: 5px;
+  padding-top: 8px;
+}
+.player-list-content button {
+  background: #243d48;
+  min-height: 31px;
+  font-size: 12px;
+  color: #d8e4e5;
+  border-radius: 4px;
+  padding: 6px 9px;
+}
+.player-host {
+  color: #a2dcd0 !important;
+}
+.player-host small {
+  color: #8eacb5;
+}
+.dice-window {
+  width: 140px;
+  background: #192c37;
+  border: 1px solid #304752;
+  border-radius: 8px;
+}
+.dice-window .dice-tray {
+  background: transparent;
+  padding: 9px;
+}
+.dice-tray h2 {
+  font-size: 12px;
+  margin-bottom: 8px;
+}
+.dice-well {
+  height: 40px;
+  border: 1px solid #37555f;
+  color: #c3e7de;
+  font:
+    22px Georgia,
+    serif;
+}
+.dice-options {
+  gap: 5px;
+  margin: 8px 0 6px;
+}
+.hakton-app .dice-options button {
+  border-radius: 5px;
+  height: 24px;
+  width: 30px;
+  font-size: 11px;
+  border: 1px solid #3a5662;
+  background: #233c47;
+  color: #bbd0d5;
+}
+.hakton-app .dice-options button[aria-pressed='true'] {
+  background: #2f5b59;
+  color: #c7f3e4;
+  border-color: #74b1a9;
+}
+.hakton-app .roll-modes button {
+  background: #213b46;
+  color: #a6bfc8;
+  border-radius: 4px;
+  padding: 3px;
+}
+.hakton-app .roll-modes button[aria-pressed='true'] {
+  color: #b4e7dd;
+  background: #2c5557;
+}
+.dice-fields label {
+  color: #a1b8bf;
+}
+.dice-fields input {
+  height: 21px;
+  font-size: 11px;
+}
+.dice-tray select {
+  height: 22px;
+  color: #b4cbd1;
+}
+.hakton-app .dice-submit {
+  border-radius: 4px;
+  background: #86c9bd;
+  color: #173b3c;
+  font-size: 11px;
+  font-weight: 600;
+}
+.scene-bar {
+  background: #1b303b;
+  border: 1px solid #304752;
+  border-radius: 6px;
+  margin-bottom: 7px;
+  height: 32px;
+  padding: 3px;
+}
+.hakton-app .scene-bar button {
+  border-radius: 4px;
+  padding: 4px 12px;
+  font-size: 12px;
+}
+.board {
+  border-radius: 7px;
+  background: #0b1829;
+  border-color: #4e6667;
+  transition: background-color 180ms ease;
+}
+
+.board[data-canvas-theme='dark'] {
+  background: #0b1829;
+}
+
+.board[data-canvas-theme='light'] {
+  background: #c5d1cc;
+}
+.board-caption {
+  top: 48px;
+  left: 18px;
+}
+.board-caption strong {
+  color: #405b57;
+  font-size: 12px;
+}
+.extension-toolbar,
+.utility-toolbar,
+.asset-launcher {
+  background: #172d37;
+  border: 1px solid #405964;
+  box-shadow: 0 2px 8px #09172035;
+  border-radius: 7px;
+  padding: 3px;
+}
+.extension-toolbar {
+  top: 8px;
+  left: 8px;
+}
+.utility-toolbar {
+  top: 8px;
+  right: 8px;
+}
+.hakton-app .extension-toolbar .icon-button,
+.hakton-app .utility-toolbar .icon-button,
+.hakton-app .asset-launcher .icon-button {
+  width: 29px;
+  height: 28px;
+  border-radius: 4px;
+  color: #c0d4d9;
+}
+.hakton-app .utility-toolbar button[aria-pressed='true'] {
+  background: #325c5a;
+  color: #b9e7dc;
+}
+.hakton-app .zoom-value {
+  color: #aac5cb;
+}
+.asset-launcher {
+  padding: 3px 6px;
+  border-radius: 8px;
+  bottom: 10px;
+}
+.preview-map {
+  background-color: transparent;
+}
+.preview-map.with-grid {
+  background-image:
+    linear-gradient(#546e6524 1px, transparent 1px),
+    linear-gradient(90deg, #546e6524 1px, transparent 1px);
+}
+.map-room {
+  background: #c5cec3;
+  border-width: 4px;
+  border-color: #566e65;
+  color: #52685e;
+}
+.map-room > span {
+  font-family: Georgia, serif;
+  font-size: 11px;
+  letter-spacing: 1px;
+}
+.map-corridor {
+  background: #c5cec3;
+  border-color: #566e65;
+  border-width: 4px;
+}
+.map-altar {
+  background: #91a79b;
+  border-color: #536e62;
+}
+.map-token {
+  width: 38px;
+  height: 38px;
+  background: #153b3c;
+  font-size: 11px;
+  box-shadow: 0 2px 3px #1a302f30;
+}
+.enemy-token {
+  background: #67483f;
+}
+.assets-panel > header {
+  border-radius: 7px 7px 0 0;
+  background: #203741;
+  border-bottom: 1px solid #304752;
+  height: 39px;
+  min-height: 39px;
+}
+.hakton-app .assets-panel .tabs button {
+  padding: 7px 10px;
+  font-size: 12px;
+}
+.asset-content {
+  padding: 12px;
+}
+.asset-search input {
+  border-color: #35515e;
+  font-size: 12px;
+  padding: 6px 8px;
+}
+.asset-search button {
+  color: #a6bec7;
+  border: 1px solid #3c5965;
+}
+.asset-items {
+  padding: 12px 0;
+}
+.hakton-app .asset-item {
+  border-radius: 5px;
+  padding: 3px;
+}
+.asset-thumbnail {
+  height: 72px;
+  background: #2d4b56;
+  border-radius: 3px;
+  overflow: hidden;
+  position: relative;
+}
+.asset-thumbnail-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  border-radius: inherit;
+  pointer-events: none;
+}
+.asset-inspect-preview {
+  margin-bottom: 12px;
+  border-radius: 8px;
+  overflow: hidden;
+  background: #0c1a24;
+  border: 1px solid #2d4b58;
+  max-height: 360px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.asset-inspect-preview img {
+  display: block;
+  max-width: 100%;
+  max-height: 360px;
+  object-fit: contain;
+}
+.asset-item strong {
+  font-size: 12px;
+  padding: 2px 3px 4px;
+  color: #b9ced3;
+}
+.asset-item.selected {
+  background: #28494f;
+  border-color: #76b9ae;
+}
+.hakton-app .asset-item.active-scene:not(.selected) {
+  border-color: rgba(134, 201, 189, 0.55);
+  box-shadow: inset 0 0 0 1px rgba(173, 252, 249, 0.2);
+}
+.asset-item small {
+  color: #c1efe2;
+  background: #284b4e;
+  font-size: 9px;
+}
+.asset-bottom button {
+  border-radius: 4px;
+  background: #2c4d58;
+  color: #c5dedf;
+  font-size: 12px;
+}
+.chat-window .chat-panel {
+  border-radius: 8px;
+  background: #192c37;
+  border: 1px solid #304752;
+  height: 420px;
+}
+.chat-panel > header {
+  height: 39px;
+  min-height: 39px;
+  padding: 0 12px;
+  background: #203741;
+  border-color: #304752;
+}
+.chat-panel > header h2 {
+  font-size: 13px;
+}
+.hakton-app .chat-panel .tabs button {
+  font-size: 12px;
+  padding: 8px 12px;
+}
+.message-list {
+  padding: 0 12px 10px;
+}
+.message {
+  border-color: #2c424c;
+  padding: 12px 0;
+}
+.message-avatar {
+  background: #294751;
+  color: #b8d9d7;
+}
+.message strong {
+  color: #aadbcf;
+  font-weight: 500;
+  font-size: 12px;
+}
+.message p {
+  font-size: 13px;
+  line-height: 1.55;
+  color: #d1dedf;
+}
+.message time {
+  color: #93aab4;
+  font-size: 10px;
+}
+.chat-composer {
+  border-color: #304752;
+  padding: 10px;
+}
+.chat-composer .preview-label {
+  font-size: 10px;
+  color: #99afb8;
+}
+.chat-composer textarea {
+  border-radius: 5px;
+  height: 60px;
+  padding: 9px;
+  font-size: 12px;
+}
+.chat-composer button {
+  border-radius: 4px;
+  font-size: 11px;
+  padding: 5px 10px;
+}
+.hakton-app dialog {
+  background: #192c37;
+  color: #e4eceb;
+  border: 1px solid #45616b;
+  border-radius: 9px;
+}
+.hakton-app dialog > header {
+  background: #203741;
+  border-color: #354c57;
+}
+.hakton-app dialog h2 {
+  font-size: 16px;
+  font-weight: 500;
+}
+.campaign-cover {
+  background: #2a454e;
+  color: #b4d7d2;
+  border-radius: 5px;
+}
+.campaign-cover > span {
+  font-size: 23px;
+}
+.campaign-info-body .chapter {
+  color: #a3d9d0;
+}
+.campaign-info-body > p {
+  font-size: 14px;
+}
+.campaign-info-meta {
+  color: #9bafb7;
+  font-size: 12px;
+}
+.detail-actions button,
+.leave-actions button {
+  border-radius: 5px;
+  min-height: 35px;
+  font-size: 13px;
+}
+.hakton-app .tabs button {
+  color: #a4bac3;
+}
+.hakton-app .tabs button[aria-selected='true'] {
+  color: #abe3d7;
+  border-bottom-color: #7dc4b7;
+}
+@media (max-width: 1100px) {
+  .dice-window {
+    width: 125px;
+  }
+  .hakton-app .dice-options button {
+    width: 26px;
+  }
+  .hakton-app .scene-bar button {
+    padding: 4px 8px;
+    font-size: 11px;
+  }
+  .hakton-app .assets-panel .tabs button {
+    font-size: 11px;
+  }
+}
+@media (max-height: 730px) {
+  .dice-well {
+    height: 26px;
+  }
+  .chat-window .chat-panel {
+    height: 350px;
+  }
+  .start-screen {
+    margin-top: 0;
+    height: 410px;
+  }
+}
+@media (max-width: 800px) {
+  .dice-window {
+    width: 110px;
+  }
+}
+/* Cartographic details belong to the sample map, not application chrome. */
+.map-corridor {
+  border-left: 0;
+  border-right: 0;
+}
+.room-a::after {
+  content: '';
+  position: absolute;
+  right: -4px;
+  top: 36px;
+  width: 4px;
+  height: 72px;
+  background: #c5cec3;
+}
+.room-b::before {
+  content: '';
+  position: absolute;
+  left: -4px;
+  top: 156px;
+  width: 4px;
+  height: 72px;
+  background: #c5cec3;
+}
+.room-c::before {
+  content: '';
+  position: absolute;
+  left: 55px;
+  top: -4px;
+  width: 40px;
+  height: 4px;
+  background: #c5cec3;
+}
+.map-pillars {
+  position: absolute;
+  inset: 55px 36px 32px;
+  display: grid;
+  grid-template-columns: 18px 18px;
+  justify-content: space-between;
+  align-content: space-between;
+  gap: 110px;
+}
+.map-pillars i {
+  width: 18px;
+  height: 18px;
+  border: 2px solid #6e8277;
+  border-radius: 50%;
+  background: #a4b4a8;
+}
+.map-stairs {
+  position: absolute;
+  bottom: 15px;
+  left: 40px;
+  width: 70px;
+  display: grid;
+  gap: 0;
+}
+.map-stairs i {
+  display: block;
+  height: 6px;
+  border: 1px solid #81968a;
+  border-bottom: 0;
+}
+.map-shelves {
+  display: grid;
+  gap: 12px;
+  position: absolute;
+  left: 16px;
+  right: 16px;
+  bottom: 20px;
+}
+.map-shelves i {
+  height: 6px;
+  border: 1px solid #748c7b;
+  background: #a9b9aa;
+}
+.mini-plan {
+  position: relative;
+  outline: 0;
+  height: 44px;
+  width: 65px;
+  border: 2px solid #89aeb6;
+}
+.mini-plan i {
+  position: absolute;
+  border: 1px solid #89aeb6;
+  background: #36545e;
+}
+.mini-plan i:nth-child(1) {
+  width: 20px;
+  height: 19px;
+  left: -13px;
+  bottom: -6px;
+}
+.mini-plan i:nth-child(2) {
+  width: 24px;
+  height: 14px;
+  left: 24px;
+  bottom: -12px;
+}
+.mini-plan i:nth-child(3) {
+  width: 16px;
+  height: 8px;
+  left: 23px;
+  top: 8px;
+}
+.thumbnail-0 {
+  background: #2c4a53;
+}
+.thumbnail-1 {
+  background: #2d4556;
+}
+.thumbnail-1 .mini-plan {
+  width: 78px;
+  height: 27px;
+  transform: rotate(-8deg);
+  border-width: 0 0 3px;
+}
+.thumbnail-1 .mini-plan i {
+  width: 8px;
+  top: 0;
+  height: 41px;
+}
+.thumbnail-1 .mini-plan i:nth-child(1) {
+  left: 7px;
+}
+.thumbnail-1 .mini-plan i:nth-child(2) {
+  left: 33px;
+}
+.thumbnail-1 .mini-plan i:nth-child(3) {
+  left: 59px;
+}
+.thumbnail-2 {
+  background: #3d4e50;
+}
+.thumbnail-2 .mini-plan {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+}
+.thumbnail-2 .mini-plan i:nth-child(1) {
+  width: 20px;
+  height: 20px;
+  left: 10px;
+  top: 10px;
+  border-radius: 50%;
+}
+.thumbnail-2 .mini-plan i:nth-child(2) {
+  width: 26px;
+  height: 10px;
+  left: 7px;
+  bottom: -10px;
+}
+.thumbnail-2 .mini-plan i:nth-child(3) {
+  display: none;
+}
+.hakton-app .scene-bar button[aria-pressed='true'] {
+  background: #315364;
+  color: #d1eceb;
+}
+@media (max-height: 730px) {
+  .hakton-app .utility-toolbar .icon-button {
+    height: 24px;
+  }
+  .utility-toolbar {
+    gap: 0;
+    max-height: calc(100% - 16px);
+    overflow-y: auto;
+    scrollbar-width: thin;
+  }
+  .board-scale {
+    left: 12px;
+    right: auto;
+    bottom: 10px;
+  }
+}
+.session-status {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: #a8bdc5;
+  font-size: 11px;
+}
+.session-status .connection-connected {
+  color: #a2dcd0;
+}
+.session-status .connection-failed,
+.session-status .connection-disconnected {
+  color: #e4ad9f;
+}
+.live-participant {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  padding: 7px 6px;
+  font-size: 12px;
+  border-bottom: 1px solid #304752;
+}
+.live-participant span {
+  overflow-wrap: anywhere;
+  min-width: 0;
+}
+.live-participant small,
+.roster-empty {
+  color: #93adb7;
+  font-size: 10px;
+}
+@media (max-width: 1100px) {
+  .session-status {
+    max-width: 220px;
+    flex-wrap: wrap;
+    gap: 2px 8px;
+  }
+  .session-status > span:first-child {
+    display: none;
+  }
+}
+
+/* ==========================================================================
+
+ * Remodeled 3D Dice Tray UI & 3D Board Overlay Styles
+ * ========================================================================== */
+.dice-window {
+  background: transparent !important;
+  border: 0 !important;
+  overflow: visible !important;
+}
+.dice-window .dice-tray {
+  padding: 0 !important;
+  background: transparent !important;
+  border: 0 !important;
+}
+.dice-tray-title-row {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  padding: 0 4px 5px;
+}
+.hakton-app .dice-visibility-pill {
+  padding: 1px 6px;
+  min-height: 0;
+  height: 16px;
+  border-radius: 999px;
+  font-size: 9px;
+  font-weight: 700;
+  background: #233c47;
+  border: 1px solid #3a5662;
+  color: #a5b8ca;
+}
+.hakton-app .dice-visibility-pill.is-dm {
+  background: #29445c;
+  border-color: #adfcf9;
+  color: #adfcf9;
+}
+
+.dice-tray-shell {
+  background: #263944;
+  border: 1px solid #3c5664;
+  border-radius: 18px;
+  padding: 9px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  box-shadow: 0 8px 22px rgba(0, 0, 0, 0.35);
+}
+
+/* Top Dark 3D Display Well */
+.dice-tray-shell .dice-well {
+  position: relative;
+  width: 100%;
+  height: 152px !important;
+  border-radius: 13px;
+  background: #141f27;
+  border: 1px solid #1f313d;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: inset 0 2px 8px rgba(0, 0, 0, 0.55);
+}
+.dice-well-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  pointer-events: none;
+}
+.hakton-app .dice-well-roll-btn {
+  position: relative;
+  z-index: 3;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 82px;
+  height: 30px;
+  padding: 0 16px;
+  border-radius: 10px;
+  background: rgba(216, 222, 226, 0.24);
+  border: 1.5px solid rgba(255, 255, 255, 0.68);
+  backdrop-filter: blur(2px);
+  color: #ffffff;
+  text-shadow: 0 1px 6px rgba(0, 0, 0, 0.9);
+  font-family: 'Segoe UI', sans-serif;
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 0.05em;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.5);
+  animation: hakton-pop-in 180ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+.hakton-app .dice-well-roll-btn:hover:not(.is-result) {
+  background: rgba(173, 252, 249, 0.36);
+  border-color: #adfcf9;
+  color: #ffffff;
+}
+.hakton-app .dice-well-roll-btn.is-result {
+  pointer-events: none;
+  font-size: 15px;
+  color: #adfcf9;
+  border-color: rgba(173, 252, 249, 0.78);
+  background: rgba(9, 21, 64, 0.32);
+  animation: hakton-pop-in 520ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+.dice-well-rolling-status {
+  position: relative;
+  z-index: 2;
+  font-family: 'Segoe UI', sans-serif;
+  font-size: 11px;
+  color: #86c9bd;
+}
+
+/* Polyhedral Die Selection Grid (4, 6, 8, 10, 20, 12) */
+.dice-tray-shell .dice-options {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 6px;
+  margin: 0 !important;
+  justify-items: center;
+}
+.hakton-app .dice-tray-shell .die-token-btn {
+  position: relative;
+  width: 34px !important;
+  height: 34px !important;
+  padding: 0 !important;
+  border-radius: 50% !important;
+  border: 0 !important;
+  background: transparent !important;
+  transition: transform 120ms ease;
+}
+.hakton-app .dice-tray-shell .die-token-btn:hover {
+  transform: scale(1.07);
+  background: transparent !important;
+}
+.hakton-app .dice-tray-shell .die-token-btn:active {
+  transform: scale(0.95);
+}
+.die-token-svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+.die-token-ring {
+  fill: #d8dee2;
+  transition: fill 120ms ease;
+}
+.die-token-btn.is-picked .die-token-ring,
+.dice-d100-box.is-picked .die-token-ring {
+  fill: #adfcf9;
+}
+.die-token-shape {
+  fill: #0c141c;
+}
+.die-token-text {
+  fill: #f4f8fa;
+  font-family: 'Segoe UI', sans-serif;
+  font-size: 13px;
+  font-weight: 800;
+  text-anchor: middle;
+}
+.die-token-text.is-double {
+  font-size: 11.5px;
+}
+.die-token-text.is-triple {
+  font-size: 9px;
+}
+.die-picked-badge {
+  position: absolute;
+  top: -3px;
+  right: -3px;
+  min-width: 15px;
+  height: 15px;
+  padding: 0 3px;
+  border-radius: 999px;
+  background: #091540;
+  border: 1.5px solid #adfcf9;
+  color: #adfcf9;
+  font-size: 9px;
+  font-weight: 800;
+  line-height: 12px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.55);
+}
+
+/* d100 Token + Clear Button Row */
+.dice-d100-clear-row {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 6px;
+  align-items: center;
+  justify-items: center;
+}
+.hakton-app .dice-clear-btn {
+  grid-column: 2 / span 2;
+  width: 100%;
+  height: 25px;
+  padding: 0 6px !important;
+  border-radius: 999px !important;
+  background: #d8dee2 !important;
+  border: 1px solid #d8dee2 !important;
+  color: #0c141c !important;
+  font-size: 10.5px !important;
+  font-weight: 800;
+  letter-spacing: 0.03em;
+}
+.hakton-app .dice-clear-btn:hover:not(:disabled) {
+  background: #adfcf9 !important;
+  border-color: #ffffff !important;
+  color: #091540 !important;
+  box-shadow: 0 0 10px rgba(173, 252, 249, 0.45);
+}
+.hakton-app .dice-clear-btn:disabled {
+  opacity: 1 !important;
+  cursor: default;
+}
+
+/* ADV / DIS Pill Row */
+.dice-tray-shell .roll-modes {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  margin: 0 !important;
+}
+.hakton-app .dice-tray-shell .roll-mode-pill {
+  height: 25px;
+  padding: 0 6px !important;
+  border-radius: 999px !important;
+  background: #d8dee2 !important;
+  border: 1px solid #d8dee2 !important;
+  color: #0c141c !important;
+  font-size: 10.5px !important;
+  font-weight: 800;
+  letter-spacing: 0.03em;
+}
+.hakton-app .dice-tray-shell .roll-mode-pill.is-active {
+  background: #adfcf9 !important;
+  border-color: #ffffff !important;
+  color: #091540 !important;
+  box-shadow: 0 0 10px rgba(173, 252, 249, 0.45);
+}
+
+/* Bottom Modifier Stepper Bar: [ - ] [ modifier ] [ + ] */
+.dice-modifier-bar {
+  display: grid;
+  grid-template-columns: 22px 1fr 22px;
+  align-items: center;
+  height: 25px;
+  padding: 2px;
+  border-radius: 999px;
+  background: #182730;
+  border: 1px solid #36505d;
+}
+.hakton-app .dice-mod-step {
+  width: 20px;
+  height: 20px;
+  min-width: 0;
+  padding: 0 !important;
+  border: 0 !important;
+  border-radius: 50% !important;
+  background: transparent !important;
+  color: #d8dee2 !important;
+  font-size: 13px !important;
+  font-weight: 800;
+  line-height: 1;
+}
+.hakton-app .dice-mod-step:hover {
+  background: rgba(255, 255, 255, 0.12) !important;
+  color: #adfcf9 !important;
+}
+.hakton-app .dice-mod-display {
+  height: 19px;
+  min-width: 0;
+  padding: 0 6px !important;
+  border: 0 !important;
+  border-radius: 999px !important;
+  background: #d8dee2 !important;
+  color: #0c141c !important;
+  font-size: 10px !important;
+  font-weight: 800;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.hakton-app .dice-mod-display.has-value {
+  background: #adfcf9 !important;
+  color: #091540 !important;
+}
+
+@media (max-height: 730px) {
+  .dice-tray-shell .dice-well {
+    height: 108px !important;
+  }
+  .hakton-app .dice-tray-shell .die-token-btn {
+    width: 28px !important;
+    height: 28px !important;
+  }
+}
+
+/* 3D Board Overlay Styles */
+.dice-overlay {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 20;
+  opacity: 1;
+  transition: opacity 1600ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+.dice-overlay.is-idle {
+  opacity: 0;
+  visibility: hidden;
+}
+.dice-overlay.is-fading {
+  opacity: 0;
+}
+.dice-overlay-canvas {
+  width: 100%;
+  height: 100%;
+  display: block;
+  pointer-events: none;
+}
+.dice-overlay-hud {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.dice-floating-badge {
+  position: absolute;
+  transform: translate(-50%, -100%);
+  display: inline-flex;
+  align-items: baseline;
+  gap: 4px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: rgba(9, 21, 64, 0.92);
+  border: 1px solid #adfcf9;
+  color: #eef5fa;
+  font-size: 12px;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.55);
+  animation: hakton-pop-in 220ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+.dice-floating-badge small {
+  color: #3a7ca5;
+  font-size: 10px;
+}
+.dice-floating-badge strong {
+  color: #adfcf9;
+  font-size: 14px;
+}
+.dice-floating-badge.is-dropped {
+  opacity: 0.55;
+  border-color: #3a7ca5;
+  text-decoration: line-through;
+}
+.dice-settled-banner {
+  position: absolute;
+  left: 50%;
+  bottom: 64px;
+  transform: translateX(-50%);
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  padding: 6px 16px;
+  border-radius: 6px;
+  background: rgba(9, 21, 64, 0.94);
+  border: 1px solid #adfcf9;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.65);
+  animation: hakton-pop-in 240ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+.dice-settled-formula {
+  color: #a5b8ca;
+  font-size: 12px;
+}
+.dice-settled-total {
+  color: #adfcf9;
+  font-size: 20px;
+  font-weight: 700;
+}
+
+.dice-tray-error {
+  margin: 2px 0 0;
+  color: #ff9e8e;
+  font-size: 9.5px;
+  text-align: center;
+}
+.dice-tray-secret-tag,
+.chat-roll-secret {
+  padding: 1px 5px;
+  border-radius: 3px;
+  background: #29445c;
+  color: #adfcf9;
+  font-size: 9px;
+}
+.chat-roll-dice {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px;
+}
+.dice-chip {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 3px;
+  padding: 2px 6px;
+  border-radius: 4px;
+  background: #142644;
+  border: 1px solid #3a7ca5;
+  font-size: 11px;
+  color: #eef5fa;
+}
+.dice-chip small {
+  color: #88a8c4;
+  font-size: 9px;
+}
+.dice-chip.is-dropped {
+  opacity: 0.48;
+  text-decoration: line-through;
+  border-style: dashed;
+}
+.dice-chip.is-crit-max {
+  border-color: #adfcf9;
+  color: #adfcf9;
+}
+.dice-chip.is-crit-min {
+  border-color: #e48f82;
+  color: #ffb4a8;
+}
+.dice-chip.is-modifier {
+  background: transparent;
+  border-color: transparent;
+  color: #a5b8ca;
+}
+
+/* Chat Roll Card */
+.chat-roll-card {
+  margin-top: 4px;
+  padding: 6px 8px;
+  border-radius: 5px;
+  background: #0d1d3a;
+  border: 1px solid #2b4564;
+}
+.chat-roll-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  margin-bottom: 4px;
+  font-size: 11px;
+  color: #a5b8ca;
+}
+.chat-roll-total {
+  margin-left: auto;
+  font-weight: 700;
+  font-size: 13px;
+  color: #adfcf9;
+}
+
+@keyframes hakton-pop-in {
+  0% {
+    opacity: 0;
+    transform: translateY(6px) scale(0.92);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+.chat-status { color:#a4bac3; font-size:12px; padding:6px 0; }
+.chat-error { color:#e6b6a6; font-size:12px; padding:5px 0; }
+.chat-error button { margin-left:5px; font-size:11px; padding:3px 7px; }
+.message-pending { opacity:.7; }
+.message p { white-space:pre-wrap; overflow-wrap:anywhere; }
+.chat-attachment { margin-top: 6px; }
+.chat-attachment img { display: block; max-width: 100%; max-height: 260px; object-fit: contain; border-radius: 4px; }
+.chat-file { min-width: 0; align-items: center; }
+.chat-file small { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+/* --- Live canvas / token dialog ------------------------------------------ */
+.board-host .konvajs-content,
+.board-viewport .konvajs-content {
+  touch-action: none;
+  user-select: none;
+}
+.board-scale {
+  pointer-events: none;
+}
+.token-form {
+  display: grid;
+  gap: 12px;
+  min-width: min(320px, 70vw);
+}
+.token-form label {
+  display: grid;
+  gap: 5px;
+  font-size: 12px;
+  color: #b9cdd3;
+}
+.token-form input,
+.token-form select {
+  width: 100%;
+  padding: 7px 8px;
+  background: #0e1d2d;
+  border: 1px solid #3d5964;
+  border-radius: 3px;
+  color: #e6f2f3;
+  font: inherit;
+}
+.token-form input[type='color'] {
+  width: 54px;
+  height: 32px;
+  padding: 2px;
+  cursor: pointer;
+}
+.token-form .notice {
+  margin: 0;
+}
+
+/* --- Autosave status & recovery banner ---------------------------------- */
+.autosave-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 11px;
+  color: #90a8b2;
+  white-space: nowrap;
+}
+.autosave-status small {
+  color: #6f8894;
+  font-size: 10px;
+}
+.autosave-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #5f7b86;
+  flex: none;
+}
+.autosave-dirty .autosave-dot,
+.autosave-saving .autosave-dot {
+  background: #d7cba0;
+}
+.autosave-saving .autosave-dot {
+  animation: autosave-pulse 1s ease-in-out infinite;
+}
+.autosave-saved .autosave-dot {
+  background: #7fd1b0;
+}
+.autosave-error .autosave-dot,
+.autosave-offline .autosave-dot {
+  background: #db9685;
+}
+.autosave-error {
+  color: #e0a495;
+}
+.autosave-offline {
+  color: #d7cba0;
+}
+@keyframes autosave-pulse {
+  50% {
+    opacity: 0.25;
+  }
+}
+.recovery-banner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 10px 18px;
+  background: #20303a;
+  border-bottom: 1px solid #3d5964;
+  color: #dbe6e7;
+  font-size: 12px;
+}
+.recovery-banner > div {
+  display: grid;
+  gap: 2px;
+}
+.recovery-banner span {
+  color: #b9cdd3;
+}
+.recovery-banner code {
+  color: #8aa0aa;
+  font-size: 10px;
+  overflow-wrap: anywhere;
+}
+.recovery-banner button {
+  flex: none;
+  padding: 5px 10px;
+  background: transparent;
+  border: 1px solid #3d5964;
+  border-radius: 3px;
+  color: #c7deeb;
+  font: inherit;
+  cursor: pointer;
+}
+.recovery-banner button:hover {
+  border-color: #7fb6a8;
+  color: #e6f2f3;
+}
+
+/* ==========================================================================
+ * Full-Screen Figma VTT Layout, Translucent Toolbars & Floating Pop-ups
+ * ========================================================================== */
+.tabletop {
+  width: 100vw;
+  height: 100vh;
+  position: relative;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+
+.tabletop-stage {
+  position: relative;
+  flex: 1;
+  width: 100%;
+  height: 100%;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.tabletop-stage > .board {
+  width: 100%;
+  height: 100%;
+  border: 0;
+  border-radius: 0;
+}
+
+/* Translucent Top, Side, and Bottom Toolbars */
+.extension-toolbar,
+.utility-toolbar {
+  background: rgba(23, 45, 55, 0.72);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  border: 1px solid rgba(162, 220, 208, 0.28);
+  box-shadow: 0 4px 16px rgba(5, 13, 22, 0.45);
+  z-index: 6;
+}
+
+.extension-toolbar {
+  top: 12px;
+  left: 12px;
+  border-radius: 999px;
+  padding: 4px 8px;
+  gap: 4px;
+}
+
+.utility-toolbar {
+  top: 12px;
+  right: 12px;
+  border-radius: 999px;
+  padding: 8px 4px;
+  gap: 4px;
+}
+
+.hakton-app .extension-toolbar .icon-button,
+.hakton-app .utility-toolbar .icon-button {
+  width: 30px;
+  height: 30px;
+  border-radius: 999px;
+  color: #d6e7ea;
+}
+
+.hakton-app .extension-toolbar .icon-button[aria-pressed='true'],
+.hakton-app .utility-toolbar .icon-button[aria-pressed='true'] {
+  background: rgba(50, 92, 90, 0.88);
+  color: #adfcf9;
+}
+
+.board-caption {
+  top: 54px;
+  left: 16px;
+  z-index: 4;
+}
+
+/* Bottom Asset Dock Region: Quick-Access Uploaded Assets Pop-up + Translucent Pill Bar */
+.asset-dock-region {
+  position: absolute;
+  left: 50%;
+  bottom: 14px;
+  transform: translateX(-50%);
+  z-index: 6;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  pointer-events: none;
+}
+
+.asset-dock-region > * {
+  pointer-events: auto;
+}
+
+.asset-launcher {
+  position: static;
+  transform: none;
+  display: inline-flex;
+  align-items: stretch;
+  padding: 0;
+  gap: 0;
+  border-radius: 999px;
+  overflow: hidden;
+  background: rgba(34, 58, 70, 0.68);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  border: 1px solid rgba(162, 220, 208, 0.3);
+  box-shadow: 0 4px 16px rgba(5, 13, 22, 0.45);
+}
+
+.asset-launcher-categories {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 8px 4px 10px;
+}
+
+.hakton-app .asset-launcher-categories .icon-button {
+  width: 30px;
+  height: 30px;
+  border-radius: 999px;
+  color: #d6e7ea;
+}
+
+.hakton-app .asset-launcher-categories .icon-button[aria-pressed='true'] {
+  background: rgba(50, 92, 90, 0.9);
+  color: #adfcf9;
+}
+
+.hakton-app .asset-launcher .asset-import-trigger {
+  width: 40px;
+  height: 38px;
+  padding: 0 10px 0 8px;
+  border-radius: 0 999px 999px 0;
+  background: rgba(12, 23, 32, 0.88);
+  border-left: 1px solid rgba(162, 220, 208, 0.25);
+  color: #adfcf9;
+}
+
+.hakton-app .asset-launcher .asset-import-trigger:hover:not(:disabled) {
+  background: rgba(24, 46, 60, 0.95);
+  color: #ffffff;
+}
+
+/* Compact Uploaded Assets Pop-up Tray (Above Bottom Bar) */
+.asset-tray-popup {
+  background: rgba(19, 35, 45, 0.82);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid rgba(162, 220, 208, 0.3);
+  border-radius: 20px;
+  padding: 8px 14px;
+  max-width: min(680px, calc(100vw - 96px));
+  box-shadow: 0 8px 24px rgba(5, 13, 22, 0.55);
+  animation: hakton-pop-in 150ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.asset-tray-items {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  overflow-x: auto;
+  scrollbar-width: thin;
+}
+
+.hakton-app .asset-tray-item {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  width: 112px;
+  flex-shrink: 0;
+  padding: 4px;
+  border-radius: 8px;
+  border: 1px solid transparent;
+  background: rgba(28, 49, 60, 0.65);
+  gap: 4px;
+  text-align: left;
+  cursor: grab;
+}
+
+.hakton-app .asset-tray-item:active {
+  cursor: grabbing;
+}
+
+.hakton-app .asset-tray-item:hover {
+  background: rgba(42, 71, 84, 0.85);
+  border-color: rgba(162, 220, 208, 0.45);
+}
+
+.hakton-app .asset-tray-item.selected {
+  background: rgba(40, 73, 79, 0.9);
+  border-color: #86c9bd;
+}
+
+.asset-tray-item .asset-thumbnail {
+  height: 52px;
+  border-radius: 5px;
+  font-size: 16px;
+}
+
+.asset-tray-item strong {
+  font-size: 11px;
+  font-weight: 500;
+  color: #d6e7ea;
+  width: 100%;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  padding: 0 2px;
+}
+
+.asset-tray-item small {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  font-size: 9px;
+  padding: 1px 5px;
+  border-radius: 4px;
+  background: #173439;
+  color: #adfcf9;
+}
+
+.asset-tray-empty {
+  color: #9bafb7;
+  font-size: 12px;
+  padding: 6px 12px;
+}
+
+/* Anchored Floating Pop-up Panels (Players, Dice, Soundboard, Chat) */
+.floating-stack-top-left {
+  position: absolute;
+  top: 56px;
+  left: 12px;
+  z-index: 10;
+  display: flex;
+  align-items: flex-start;
+  flex-wrap: wrap;
+  gap: 12px;
+  max-width: calc(100vw - 76px);
+  max-height: calc(100vh - 76px);
+  overflow-y: auto;
+  align-content: flex-start;
+  pointer-events: none;
+}
+
+.floating-stack-top-left > .floating-popup {
+  pointer-events: auto;
+  margin: 0;
+  animation: hakton-pop-in 150ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.floating-stack-top-left .player-list-window {
+  width: 210px;
+  margin-top: 0;
+  background: rgba(25, 44, 55, 0.92);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  border: 1px solid #3c5664;
+  border-radius: 12px;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+}
+
+.player-list-footer {
+  margin-top: 10px;
+  padding-top: 8px;
+  border-top: 1px solid #2c434f;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.player-list-footer select {
+  width: 100%;
+  font-size: 11px;
+  padding: 5px 8px;
+}
+
+.floating-stack-top-left .workspace-soundboard {
+  width: 300px;
+  max-height: calc(100vh - 110px);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  background: rgba(23, 42, 53, 0.94);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  border: 1px solid #3c5664;
+  border-radius: 12px;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+}
+
+.floating-stack-top-left .workspace-soundboard > header,
+.floating-stack-top-left .initiative-window > header,
+.floating-stack-top-left .notes-window > header,
+.floating-stack-top-left .character-sheets-window > header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 8px 12px;
+  border-bottom: 1px solid #304854;
+  flex-shrink: 0;
+}
+
+.floating-stack-top-left .workspace-soundboard > header h2,
+.floating-stack-top-left .initiative-window > header h2,
+.floating-stack-top-left .notes-window > header h2,
+.floating-stack-top-left .character-sheets-window > header h2 {
+  margin: 0;
+  font-size: 13px;
+}
+
+.floating-stack-top-left .workspace-soundboard > header .icon-button,
+.floating-stack-top-left .initiative-window > header .icon-button,
+.floating-stack-top-left .notes-window > header .icon-button,
+.floating-stack-top-left .character-sheets-window > header .icon-button {
+  width: 24px;
+  height: 24px;
+  padding: 0;
+}
+
+.floating-stack-top-left .initiative-window,
+.floating-stack-top-left .notes-window {
+  display: flex;
+  flex-direction: column;
+  background: rgba(23, 42, 53, 0.94);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  border: 1px solid #3c5664;
+  border-radius: 12px;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+  overflow: hidden;
+}
+
+.floating-stack-top-left .workspace-soundboard-body {
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.floating-stack-right {
+  position: absolute;
+  top: 12px;
+  right: 58px;
+  z-index: 10;
+  display: flex;
+  flex-direction: column;
+  bottom: 12px;
+  max-width: calc(100% - 76px);
+  width: 310px;
+  gap: 8px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  height: fit-content;
+  max-height: calc(100% - 24px);
+}
+
+.floating-stack-right:empty {
+  display: none;
+}
+
+.tabletop-stage:has(.floating-stack-right > *) .floating-stack-top-left {
+  max-width: calc(100% - 400px);
+}
+
+.floating-stack-right > :is(.ruler-settings-popover, .aoe-settings-popover, .grid-settings-popover) {
+  position: static;
+  flex: none;
+  width: 100%;
+}
+
+.floating-stack-right:has(> :nth-child(2)) .chat-window .chat-panel {
+  height: min(360px, 45vh);
+}
+
+.session-ping {
+  position: absolute;
+  bottom: 12px;
+  left: 12px;
+  z-index: 9;
+  pointer-events: none;
+  padding: 4px 8px;
+  border: 1px solid #304854;
+  border-radius: 5px;
+  background: #132630;
+  color: #c8e2e7;
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+}
+
+.floating-stack-right > .floating-popup {
+  pointer-events: auto;
+  margin: 0;
+  width: 310px;
+  animation: hakton-pop-in 150ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.floating-stack-right .chat-window {
+  margin-top: 0;
+}
+
+.floating-stack-right .chat-window .chat-panel {
+  border-radius: 12px;
+  background: rgba(25, 44, 55, 0.94);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  border: 1px solid #3c5664;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+  height: min(520px, calc(100vh - 36px));
+}
+
+/* Centered Full Asset Manager Modal */
+.hakton-app dialog.asset-manager-modal {
+  width: min(760px, calc(100vw - 48px));
+}
+
+.asset-manager-modal .dialog-body {
+  padding: 0;
+}
+
+.asset-manager-modal .assets-panel {
+  height: auto;
+  min-height: 300px;
+  max-height: 70vh;
+  border: 0;
+  background: transparent;
+  resize: none;
+}
+
+.asset-manager-modal .assets-panel > header {
+  border-radius: 0;
+  padding: 0 16px;
+}
+
+/* ==========================================================================
+   First-Time Account Creation & Jackbox/Kahoot Room Code Joining
+   ========================================================================== */
+
+.account-screen {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+}
+
+.account-card {
+  width: min(420px, 100%);
+  background: rgba(18, 35, 45, 0.95);
+  border: 1px solid #35505e;
+  border-radius: 16px;
+  padding: 32px 28px;
+  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.45);
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.account-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  color: #8fd2c5;
+}
+
+.account-brand svg {
+  width: 22px;
+  height: 22px;
+}
+
+.account-card h1 {
+  margin: 0;
+  font-size: 24px;
+  color: #edf4f4;
+}
+
+.account-subtitle {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.5;
+  color: #9cb5be;
+}
+
+.account-form {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  margin-top: 6px;
+}
+
+.account-form label {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 12px;
+  color: #b7ccd3;
+}
+
+.account-form input {
+  background: #0d1c24;
+  border: 1px solid #2e4754;
+  border-radius: 8px;
+  padding: 10px 12px;
+  color: #eef5f5;
+  font-size: 14px;
+}
+
+.account-form input:focus {
+  outline: none;
+  border-color: #79c8b8;
+  box-shadow: 0 0 0 2px rgba(121, 200, 184, 0.2);
+}
+
+.account-error {
+  margin: 0;
+  padding: 8px 10px;
+  border-radius: 8px;
+  background: rgba(214, 76, 76, 0.16);
+  border: 1px solid rgba(228, 104, 104, 0.45);
+  color: #f6b2b2;
+  font-size: 12px;
+}
+
+.account-submit {
+  margin-top: 4px;
+  padding: 11px 16px;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.account-footer {
+  margin-top: 4px;
+  text-align: center;
+}
+
+/* Jackbox / Kahoot Style Room Code Screen */
+.join-code-screen {
+  flex: 1;
+  width: min(760px, 100%);
+  margin: 0 auto;
+  padding: 20px 28px 40px;
+  display: flex;
+  flex-direction: column;
+}
+
+.join-code-card {
+  margin: auto;
+  width: min(460px, 100%);
+  background: rgba(18, 35, 45, 0.94);
+  border: 1px solid #385463;
+  border-radius: 18px;
+  padding: 36px 32px;
+  box-shadow: 0 18px 44px rgba(0, 0, 0, 0.42);
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  text-align: center;
+}
+
+.join-code-header {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+}
+
+.join-code-badge {
+  display: inline-block;
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: rgba(121, 200, 184, 0.14);
+  border: 1px solid rgba(121, 200, 184, 0.38);
+  color: #8fd9ca;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+}
+
+.join-code-header h1 {
+  margin: 0;
+  font-size: 28px;
+  color: #f1f7f7;
+}
+
+.join-code-header p {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.5;
+  color: #9cb5be;
+}
+
+.join-code-form {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.join-code-field {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.join-code-field > span {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  color: #8ab2bf;
+}
+
+.hakton-app input.room-code-input {
+  text-align: center;
+  font-size: 22px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  padding: 14px 16px;
+  border-radius: 12px;
+  background: #0b1820;
+  border: 2px solid #355362;
+  color: #adfcf9;
+}
+
+.hakton-app input.room-code-input::placeholder {
+  color: #466471;
+  font-size: 15px;
+  letter-spacing: 0.06em;
+}
+
+.hakton-app input.room-code-input:focus {
+  outline: none;
+  border-color: #82d3c4;
+  box-shadow: 0 0 0 3px rgba(130, 211, 196, 0.22);
+}
+
+.join-code-mode {
+  font-size: 12px;
+  padding: 6px 12px;
+  border-radius: 8px;
+  background: rgba(58, 124, 165, 0.18);
+  border: 1px solid rgba(98, 168, 210, 0.35);
+  color: #bddfeb;
+}
+
+.join-code-mode.is-webrtc {
+  background: rgba(121, 200, 184, 0.15);
+  border-color: rgba(121, 200, 184, 0.4);
+  color: #b7efe3;
+}
+
+.join-code-submit {
+  padding: 13px 18px;
+  font-size: 15px;
+  font-weight: 700;
+  border-radius: 10px;
+}
+
+/* Dual Room Code Pills in Session Status */
+.session-status {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.session-room-codes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.hakton-app button.room-code-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 8px;
+  border-radius: 6px;
+  background: rgba(14, 29, 38, 0.85);
+  border: 1px solid #355463;
+  color: #d6ece9;
+  font-size: 11px;
+  cursor: pointer;
+}
+
+.hakton-app button.room-code-pill:hover {
+  border-color: #7bcab9;
+  background: rgba(24, 48, 61, 0.95);
+}
+
+.room-code-pill .room-code-label {
+  color: #88aab6;
+  font-size: 10px;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.room-code-pill strong {
+  color: #adfcf9;
+  font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+  letter-spacing: 0.06em;
+}
+
+.session-meta-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+}
+
+/* Campaign Details Edit Button & Modal Form */
+.campaign-title-header {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.hakton-app button.campaign-edit-inline {
+  position: static;
+  width: 28px;
+  height: 28px;
+  border-radius: 6px;
+  background: rgba(14, 30, 39, 0.75);
+  border: 1px solid #355463;
+  color: #adfcf9;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  padding: 0;
+  transition: all 120ms ease;
+}
+
+.hakton-app button.campaign-edit-inline:hover {
+  border-color: #82cec0;
+  background: rgba(24, 52, 65, 0.95);
+  color: #ffffff;
+}
+
+.hakton-app button.campaign-edit-inline svg {
+  width: 15px;
+  height: 15px;
+}
+
+.hakton-app button.campaign-edit-button {
+  position: absolute;
+  top: 22px;
+  right: 68px;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  background: rgba(14, 30, 39, 0.85);
+  border: 1px solid #355463;
+  color: #adfcf9;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+
+.hakton-app button.campaign-edit-button:hover {
+  border-color: #82cec0;
+  background: rgba(24, 52, 65, 0.95);
+}
+
+.campaign-edit-form {
+  display: grid;
+  gap: 14px;
+  padding: 6px 0 14px;
+}
+
+.session-stepper-field {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px 14px;
+  border-radius: 10px;
+  border: 1px solid #2b4a59;
+  background: rgba(9, 21, 28, 0.65);
+  color: #d6ece9;
+  font-size: 13px;
+}
+
+.session-stepper {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.hakton-app .session-stepper button {
+  width: 32px;
+  height: 32px;
+  border-radius: 8px;
+  border: 1px solid #3c6577;
+  background: rgba(18, 41, 52, 0.9);
+  color: #adfcf9;
+  font-size: 18px;
+  font-weight: 700;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.hakton-app .session-stepper button:hover {
+  border-color: #8ce0d2;
+  background: rgba(28, 63, 78, 0.96);
+}
+
+.session-stepper strong {
+  min-width: 28px;
+  text-align: center;
+  font-size: 16px;
+  color: #ffffff;
+}
+
+/* Token Single-Click Floating Popup Bar */
+.token-popup-bar {
+  position: absolute;
+  z-index: 25;
+  transform: translateX(-50%);
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 10px;
+  border-radius: 999px;
+  background: rgba(11, 24, 32, 0.94);
+  border: 1px solid rgba(116, 198, 184, 0.55);
+  box-shadow: 0 10px 26px rgba(0, 0, 0, 0.52);
+  backdrop-filter: blur(10px);
+  pointer-events: auto;
+}
+
+.token-popup-bar.side-left {
+  transform: translate(-100%, -50%);
+}
+
+.token-popup-bar.side-right {
+  transform: translate(0, -50%);
+}
+
+.hakton-app .token-popup-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  border: 1px solid transparent;
+  background: rgba(24, 51, 63, 0.85);
+  color: #e4f8f5;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.hakton-app .token-popup-btn:hover {
+  border-color: #7bcab9;
+  background: rgba(34, 71, 86, 0.96);
+}
+
+.token-popup-btn svg {
+  width: 15px;
+  height: 15px;
+  fill: none;
+  stroke: #adfcf9;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.token-rename-form {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.token-rename-form input {
+  width: 140px;
+  padding: 5px 9px;
+  border-radius: 6px;
+  border: 1px solid #4c7c8e;
+  background: #08151d;
+  color: #effaf8;
+  font-size: 12px;
+}
+
+.hakton-app .token-rename-save,
+.hakton-app .token-rename-cancel {
+  padding: 4px 8px;
+  border-radius: 6px;
+  font-size: 11px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.hakton-app .token-rename-save {
+  background: #2f7d73;
+  border: 1px solid #69c5b7;
+  color: #ffffff;
+}
+
+.hakton-app .token-rename-cancel {
+  background: rgba(24, 42, 52, 0.9);
+  border: 1px solid #3c5d6d;
+  color: #b7d2db;
+}
+
+/* Active light button in token popup bar */
+.hakton-app .token-popup-bar .icon-button.active-light-btn {
+  background: rgba(255, 215, 120, 0.28);
+  border-color: #ffd57a;
+  color: #ffe699;
+}
+
+.hakton-app .token-popup-bar .icon-button.active-light-btn svg {
+  stroke: #ffd57a;
+  fill: rgba(255, 215, 120, 0.35);
+}
+
+.hakton-app .token-popup-bar .icon-button.active-lock-btn {
+  background: rgba(219, 150, 133, 0.25);
+  border-color: #db9685;
+  color: #ffd0c4;
+}
+
+/* Light Settings Popover Menu */
+.token-light-menu {
+  position: absolute;
+  width: 256px;
+  background: rgba(11, 23, 31, 0.96);
+  border: 1px solid rgba(116, 198, 184, 0.5);
+  border-radius: 12px;
+  padding: 12px 14px;
+  box-shadow: 0 16px 36px rgba(0, 0, 0, 0.65);
+  backdrop-filter: blur(14px);
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  z-index: 30;
+  pointer-events: auto;
+}
+
+.token-light-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border-bottom: 1px solid rgba(76, 124, 142, 0.35);
+  padding-bottom: 8px;
+}
+
+.token-light-header strong {
+  font-size: 13px;
+  font-weight: 700;
+  color: #edfaf7;
+  letter-spacing: 0.02em;
+}
+
+.close-menu-btn {
+  background: transparent;
+  border: 0;
+  color: #9cb5be;
+  font-size: 16px;
+  cursor: pointer;
+  padding: 2px 6px;
+  border-radius: 4px;
+  line-height: 1;
+}
+
+.close-menu-btn:hover {
+  background: rgba(255, 255, 255, 0.1);
+  color: #ffffff;
+}
+
+.token-light-section {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.token-light-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 12px;
+  color: #b7d2db;
+}
+
+.token-light-value {
+  font-weight: 600;
+  color: #ffd57a;
+}
+
+.token-light-label {
+  font-size: 12px;
+  color: #b7d2db;
+}
+
+.token-light-section input[type="range"] {
+  width: 100%;
+  accent-color: #ffd57a;
+  cursor: pointer;
+}
+
+.token-light-mode-group {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+}
+
+.hakton-app .mode-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 6px 8px;
+  background: rgba(18, 36, 47, 0.85);
+  border: 1px solid #2e4d5c;
+  border-radius: 6px;
+  color: #b7d2db;
+  font-size: 11px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.hakton-app .mode-btn:hover {
+  border-color: #55879a;
+  background: rgba(25, 49, 64, 0.95);
+  color: #ffffff;
+}
+
+.hakton-app .mode-btn.active {
+  background: rgba(255, 215, 120, 0.2);
+  border-color: #ffd57a;
+  color: #ffe699;
+}
+
+.token-light-footer {
+  padding-top: 4px;
+  border-top: 1px solid rgba(76, 124, 142, 0.3);
+  display: flex;
+  justify-content: flex-end;
+}
+
+.hakton-app .remove-light-btn {
+  font-size: 11px;
+  padding: 4px 10px;
+  border-radius: 6px;
+  background: rgba(180, 50, 50, 0.25);
+  border: 1px solid #d9534f;
+  color: #fca5a5;
+  cursor: pointer;
+}
+
+.hakton-app .remove-light-btn:hover {
+  background: rgba(180, 50, 50, 0.45);
+  color: #ffffff;
+}
+
+/* Asset Manager 3-Dot Menu & Submodals */
+.asset-item {
+  position: relative;
+}
+
+.hakton-app button.asset-item-dots {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  z-index: 4;
+  width: 26px;
+  height: 26px;
+  border-radius: 6px;
+  border: 1px solid rgba(112, 168, 184, 0.35);
+  background: rgba(8, 20, 27, 0.85);
+  color: #d4ece9;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  padding: 0;
+}
+
+.hakton-app button.asset-item-dots:hover {
+  border-color: #82cec0;
+  background: rgba(16, 39, 51, 0.96);
+}
+
+.asset-item-dots svg {
+  width: 15px;
+  height: 15px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.2;
+  stroke-linecap: round;
+}
+
+.asset-item-menu {
+  position: absolute;
+  top: 38px;
+  right: 8px;
+  z-index: 12;
+  min-width: 132px;
+  padding: 5px;
+  border-radius: 10px;
+  background: rgba(9, 22, 30, 0.97);
+  border: 1px solid #3b6374;
+  box-shadow: 0 12px 26px rgba(0, 0, 0, 0.58);
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.hakton-app .asset-item-menu button {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  padding: 7px 10px;
+  border-radius: 7px;
+  border: 0;
+  background: transparent;
+  color: #dff4f1;
+  font-size: 12px;
+  text-align: left;
+  cursor: pointer;
+}
+
+.hakton-app .asset-item-menu button:hover {
+  background: rgba(34, 68, 82, 0.78);
+}
+
+.hakton-app .asset-item-menu button.danger-item {
+  color: #ff9c9c;
+}
+
+.hakton-app .asset-item-menu button.danger-item:hover {
+  background: rgba(115, 34, 42, 0.55);
+}
+
+.asset-item-menu svg {
+  width: 14px;
+  height: 14px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.asset-submodal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  background: rgba(4, 10, 15, 0.76);
+  backdrop-filter: blur(5px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+}
+
+.asset-submodal {
+  width: min(420px, 94vw);
+  padding: 20px;
+  border-radius: 14px;
+  background: linear-gradient(180deg, #102531 0%, #0b1922 100%);
+  border: 1px solid #355a6b;
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.65);
+  color: #e4f6f4;
+  display: grid;
+  gap: 12px;
+}
+
+.asset-submodal h4 {
+  margin: 0;
+  font-size: 17px;
+  color: #adfcf9;
+}
+
+.asset-submodal p {
+  margin: 0;
+  font-size: 13px;
+  color: #b7d2db;
+  line-height: 1.45;
+}
+
+.asset-submodal input[type="text"],
+.asset-submodal input:not([type]) {
+  width: 100%;
+  padding: 9px 12px;
+  border-radius: 8px;
+  border: 1px solid #3b6375;
+  background: #08141c;
+  color: #effaf8;
+  font-size: 13px;
+}
+
+/* Pre-Import Map Grid Alignment Modal */
+.map-align-modal {
+  width: min(640px, 95vw);
+}
+
+.map-align-viewport {
+  position: relative;
+  width: 100%;
+  height: 300px;
+  border-radius: 10px;
+  overflow: hidden;
+  background: #061017;
+  border: 1px solid #2f5263;
+  cursor: grab;
+  user-select: none;
+}
+
+.map-align-viewport:active {
+  cursor: grabbing;
+}
+
+.map-align-image {
+  position: absolute;
+  top: 0;
+  left: 0;
+  max-width: none;
+  pointer-events: none;
+  user-select: none;
+}
+
+.map-align-grid-overlay {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background-image:
+    linear-gradient(to right, rgba(173, 252, 249, 0.34) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(173, 252, 249, 0.34) 1px, transparent 1px);
+}
+
+.map-align-controls {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+
+.map-align-controls label {
+  display: grid;
+  gap: 5px;
+  font-size: 12px;
+  color: #b8d5de;
+}
+
+/* DM Fog of War Top Toolbar Bar */
+.fog-top-bar {
+  position: absolute;
+  top: 14px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 25;
+  padding: 5px 10px;
+  border-radius: 12px;
+  background: rgba(9, 21, 29, 0.94);
+  border: 1px solid rgba(114, 189, 179, 0.45);
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.55);
+  backdrop-filter: blur(12px);
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  pointer-events: auto;
+}
+
+.fog-bar-section {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.fog-top-bar-divider {
+  width: 1px;
+  height: 20px;
+  background: rgba(114, 189, 179, 0.25);
+  margin: 0 3px;
+}
+
+.hakton-app .fog-top-bar button {
+  width: 32px;
+  height: 32px;
+  border-radius: 7px;
+  border: 1px solid #2f5262;
+  background: rgba(17, 38, 49, 0.88);
+  color: #d7efec;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  padding: 0;
+  transition: all 120ms ease;
+}
+
+.hakton-app .fog-top-bar button:hover {
+  border-color: #7bcab9;
+  background: rgba(28, 56, 70, 0.95);
+  color: #ffffff;
+}
+
+.hakton-app .fog-top-bar button.active,
+.hakton-app .fog-top-bar button[aria-pressed="true"] {
+  background: #276961;
+  border-color: #93f0e2;
+  color: #ffffff;
+}
+
+.hakton-app .fog-top-bar button.danger-btn:hover {
+  border-color: rgba(235, 105, 105, 0.85);
+  background: rgba(80, 24, 24, 0.85);
+  color: #ffadad;
+}
+
+.fog-preview-pill {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: #ffad54;
+  background: rgba(240, 168, 84, 0.15);
+  border: 1px solid rgba(240, 168, 84, 0.4);
+  border-radius: 999px;
+  padding: 3px 8px;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+/* Fallback legacy popup for backward compatibility */
+.fog-toolbar-popup {
+  position: absolute;
+  left: 84px;
+  top: 50%;
+  transform: translateY(-50%);
+  z-index: 22;
+  width: 230px;
+  padding: 12px;
+  border-radius: 14px;
+  background: rgba(9, 21, 29, 0.94);
+  border: 1px solid rgba(114, 189, 179, 0.45);
+  box-shadow: 0 14px 34px rgba(0, 0, 0, 0.55);
+  backdrop-filter: blur(12px);
+  display: grid;
+  gap: 10px;
+  pointer-events: auto;
+}
+
+.fog-tool-group {
+  display: grid;
+  gap: 6px;
+}
+
+.fog-tool-label {
+  font-size: 10px;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: #88aab6;
+  font-weight: 700;
+}
+
+.fog-tool-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.hakton-app .fog-tool-buttons button {
+  padding: 5px 9px;
+  border-radius: 7px;
+  border: 1px solid #2f5262;
+  background: rgba(17, 38, 49, 0.88);
+  color: #d7efec;
+  font-size: 11px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.hakton-app .fog-tool-buttons button:hover {
+  border-color: #7bcab9;
+}
+
+.hakton-app .fog-tool-buttons button.active {
+  background: #276961;
+  border-color: #93f0e2;
+  color: #ffffff;
+}
+
+.hakton-app .fog-tool-buttons button.danger-btn {
+  border-color: rgba(214, 92, 92, 0.55);
+  color: #ffadad;
+}
+
+/* DM Grid Settings Popover beside the right-hand VTT Utilities sidebar */
+.grid-settings-popover {
+  position: absolute;
+  top: 168px;
+  right: 54px;
+  width: 224px;
+  background: rgba(11, 23, 31, 0.96);
+  border: 1px solid rgba(116, 198, 184, 0.5);
+  border-radius: 12px;
+  padding: 12px 14px;
+  box-shadow: 0 16px 36px rgba(0, 0, 0, 0.65);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  z-index: 30;
+  pointer-events: auto;
+}
+
+.grid-settings-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border-bottom: 1px solid rgba(76, 124, 142, 0.35);
+  padding-bottom: 7px;
+}
+
+.grid-settings-header strong {
+  font-size: 13px;
+  font-weight: 700;
+  color: #edfaf7;
+  letter-spacing: 0.02em;
+}
+
+.grid-settings-section {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.grid-settings-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 12px;
+  color: #b7d2db;
+}
+
+.grid-size-value {
+  font-weight: 600;
+  color: #adfcf9;
+}
+
+.grid-settings-section input[type="range"] {
+  width: 100%;
+  accent-color: #86c9bd;
+  cursor: pointer;
+}
+
+.hakton-app .grid-toggle-btn {
+  padding: 3px 10px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 600;
+  border: 1px solid #355463;
+  background: rgba(18, 36, 47, 0.85);
+  color: #9bb8c2;
+  cursor: pointer;
+}
+
+.hakton-app .grid-toggle-btn.active {
+  background: rgba(44, 105, 97, 0.85);
+  border-color: #86c9bd;
+  color: #e9fbf8;
+}
+
+.grid-size-steppers {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.hakton-app .grid-size-steppers button {
+  padding: 4px 9px;
+  border-radius: 6px;
+  border: 1px solid #355463;
+  background: rgba(18, 36, 47, 0.85);
+  color: #d7efec;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.hakton-app .grid-size-steppers button:hover {
+  border-color: #7bcab9;
+  background: rgba(28, 56, 70, 0.95);
+}
+
+.hakton-app .grid-size-steppers .grid-reset-btn {
+  flex: 1;
+  font-size: 11px;
+}
+
+/* Asset Manager Multi-Row Wrapping Grid, Balanced Card Spacing & Long Filename Ellipsis */
+.hakton-app .asset-manager-modal .asset-items {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(148px, 1fr));
+  column-gap: 14px;
+  row-gap: 16px;
+  padding: 14px 2px;
+}
+
+.hakton-app .asset-manager-modal .asset-item,
+.hakton-app .assets-panel .asset-item {
+  width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+  padding: 6px;
+  border-radius: 8px;
+  background: rgba(16, 31, 41, 0.55);
+  border: 1px solid rgba(56, 89, 102, 0.45);
+}
+
+.hakton-app .assets-panel:not(.in-modal) .asset-item {
+  width: 152px;
+  flex-shrink: 0;
+}
+
+.hakton-app .assets-panel:not(.in-modal) .asset-items {
+  gap: 14px;
+  padding: 12px 2px;
+}
+
+.hakton-app .asset-item.selected {
+  background: #28494f;
+  border-color: #76b9ae;
+}
+
+.hakton-app .asset-item.active-scene:not(.selected) {
+  border-color: rgba(134, 201, 189, 0.55);
+  box-shadow: inset 0 0 0 1px rgba(173, 252, 249, 0.2);
+}
+
+.hakton-app .asset-manager-modal .asset-item strong {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  overflow-wrap: anywhere;
+  word-break: break-word;
+  white-space: normal;
+  line-height: 1.25;
+  max-height: calc(2.5em + 6px);
+}
+
+.hakton-app .asset-manager-modal .asset-bottom > span,
+.hakton-app .asset-manager-modal .asset-submodal p {
+  overflow-wrap: anywhere;
+  word-break: break-word;
+}
+
+/* DM Chat "Hide past rolls" Toggle */
+.hakton-app .chat-dm-controls {
+  display: flex;
+  justify-content: flex-end;
+  padding: 4px 10px 0;
+}
+
+.hakton-app .chat-dm-toggle {
+  padding: 3px 9px;
+  border-radius: 999px;
+  border: 1px solid #2b4553;
+  background: rgba(18, 33, 44, 0.85);
+  color: #9dc0c7;
+  font-size: 11px;
+  cursor: pointer;
+}
+
+.hakton-app .chat-dm-toggle.active {
+  border-color: #7bcab9;
+  color: #adfcf9;
+  background: rgba(24, 52, 64, 0.95);
+}
+
+/* Initiative Tracker Floating Window */
+.hakton-app .initiative-window {
+  width: 240px;
+}
+
+.hakton-app .initiative-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  max-height: 280px;
+  overflow-y: auto;
+  padding: 10px;
+}
+
+.hakton-app .initiative-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  padding: 6px 8px;
+  border-radius: 8px;
+  border: 1px solid #29414f;
+  background: rgba(16, 30, 40, 0.88);
+  color: #e2f5f2;
+  text-align: left;
+  cursor: pointer;
+}
+
+.hakton-app .initiative-row:hover {
+  border-color: #6bc4b3;
+  background: rgba(24, 45, 58, 0.95);
+}
+
+.hakton-app .initiative-score {
+  min-width: 28px;
+  padding: 2px 6px;
+  border-radius: 6px;
+  background: rgba(114, 214, 198, 0.14);
+  color: #adfcf9;
+  font-weight: 700;
+  font-size: 12px;
+  text-align: center;
+}
+
+.hakton-app .initiative-swatch {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+.hakton-app .initiative-name {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 13px;
+}
+
+.hakton-app .initiative-empty {
+  margin: 0;
+  padding: 10px 6px;
+  color: #8fb1b9;
+  font-size: 12px;
+  line-height: 1.4;
+}
+
+/* Token Combat & Properties Popover */
+.hakton-app .token-popup-bar button.active-combat-btn {
+  background: rgba(232, 121, 91, 0.22);
+  color: #ffad96;
+  border-color: rgba(232, 121, 91, 0.55);
+}
+
+.hakton-app .token-properties-tabs {
+  display: flex;
+  gap: 6px;
+  margin-bottom: 10px;
+}
+
+.hakton-app .token-properties-tabs button {
+  flex: 1;
+  padding: 5px 8px;
+  border-radius: 6px;
+  border: 1px solid #2b4553;
+  background: rgba(17, 32, 42, 0.85);
+  color: #9ec0c7;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.hakton-app .token-properties-tabs button.active {
+  border-color: #7bcab9;
+  background: rgba(31, 61, 74, 0.95);
+  color: #adfcf9;
+}
+
+.hakton-app .combat-owner-select,
+.hakton-app .token-properties-menu input[type='number'] {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 6px 8px;
+  border-radius: 6px;
+  border: 1px solid #304d5c;
+  background: rgba(13, 25, 34, 0.92);
+  color: #e4f7f4;
+  font-size: 12px;
+}
+
+.hakton-app .combat-hp-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-top: 6px;
+}
+
+.hakton-app .hp-ring {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.hakton-app .hp-ring-track {
+  fill: none;
+  stroke: rgba(140, 178, 187, 0.22);
+}
+
+.hakton-app .hp-ring-arc {
+  fill: none;
+  stroke-linecap: round;
+  transition: stroke-dashoffset 180ms ease, stroke 180ms ease;
+}
+
+.hakton-app .hp-ring-value {
+  position: absolute;
+  font-size: 12px;
+  font-weight: 700;
+  color: #ebfaf7;
+  pointer-events: none;
+  transition: color 180ms ease, text-shadow 180ms ease;
+}
+
+.hakton-app .hp-ring-value.has-temp {
+  color: #5ef2ff;
+  text-shadow: 0 0 8px rgba(94, 242, 255, 0.45);
+}
+
+.hakton-app .hp-ring-temp-arc {
+  filter: drop-shadow(0 0 4px rgba(76, 230, 255, 0.55));
+}
+
+.hakton-app .combat-hp-inputs {
+  flex: 1;
+  min-width: 0;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 5px;
+}
+
+.hakton-app .combat-hp-inputs input {
+  width: 100%;
+  min-width: 0;
+}
+
+.hakton-app .combat-hp-inputs label {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  font-size: 10px;
+  color: #93b5bd;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.hakton-app .combat-hp-hidden {
+  margin: 4px 0 0;
+  font-size: 12px;
+  color: #8aaab3;
+  font-style: italic;
+}
+
+/* Private Per-User Notes Explorer Popup */
+.hakton-app .notes-window {
+  width: 296px;
+  position: relative;
+}
+
+.hakton-app .notes-window > header {
+  gap: 8px;
+}
+
+.hakton-app .notes-header-actions {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.hakton-app .notes-add-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 8px;
+  border-radius: 6px;
+  border: 1px solid #355463;
+  background: rgba(18, 36, 47, 0.9);
+  color: #d7efec;
+  font-size: 11px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.hakton-app .notes-add-btn:hover {
+  border-color: #7bcab9;
+  color: #adfcf9;
+}
+
+.hakton-app .notes-add-btn svg {
+  width: 14px;
+  height: 14px;
+}
+
+.hakton-app .notes-popup-body {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  max-height: 360px;
+  overflow-y: auto;
+  padding: 10px;
+}
+
+.hakton-app .notes-empty {
+  margin: 4px 0;
+  padding: 8px;
+  border-radius: 8px;
+  background: rgba(13, 25, 34, 0.72);
+  color: #8eb1b9;
+  font-size: 12px;
+  line-height: 1.45;
+}
+
+.hakton-app .notes-tree {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.hakton-app .notes-folder-group,
+.hakton-app .notes-root-zone {
+  border-radius: 8px;
+  border: 1px solid transparent;
+  transition: border-color 120ms ease, background 120ms ease;
+}
+
+.hakton-app .notes-folder-group {
+  background: rgba(15, 29, 39, 0.72);
+  border-color: #27404e;
+  padding: 4px;
+}
+
+.hakton-app .notes-folder-group.drag-over,
+.hakton-app .notes-root-zone.drag-over {
+  border-color: #adfcf9;
+  background: rgba(29, 64, 74, 0.65);
+}
+
+.hakton-app .notes-folder-row,
+.hakton-app .notes-item-row {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 30px;
+  border-radius: 6px;
+}
+
+.hakton-app .notes-item-row {
+  padding: 2px 4px;
+}
+
+.hakton-app .notes-item-row.indented {
+  padding-left: 10px;
+}
+
+.hakton-app .notes-item-row:hover,
+.hakton-app .notes-folder-row:hover {
+  background: rgba(31, 57, 70, 0.55);
+}
+
+.hakton-app .notes-folder-toggle,
+.hakton-app .notes-item-open {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 4px 6px;
+  border: 0;
+  background: transparent;
+  color: #dff3f0;
+  font-size: 12px;
+  text-align: left;
+  cursor: pointer;
+}
+
+.hakton-app .notes-folder-toggle small {
+  margin-left: auto;
+  padding: 1px 6px;
+  border-radius: 999px;
+  background: rgba(114, 214, 198, 0.14);
+  color: #9ed9d0;
+  font-size: 10px;
+}
+
+.hakton-app .notes-folder-name,
+.hakton-app .notes-item-open > span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.hakton-app .notes-row-actions {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  opacity: 0.75;
+}
+
+.hakton-app .notes-item-row:hover .notes-row-actions,
+.hakton-app .notes-folder-row:hover .notes-row-actions {
+  opacity: 1;
+}
+
+.hakton-app .notes-row-actions button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  border-radius: 5px;
+  border: 1px solid transparent;
+  background: transparent;
+  color: #9fc2c9;
+  cursor: pointer;
+}
+
+.hakton-app .notes-row-actions button:hover {
+  background: rgba(34, 68, 82, 0.75);
+  color: #adfcf9;
+}
+
+.hakton-app .notes-row-actions button.danger-hover:hover {
+  background: rgba(115, 34, 42, 0.55);
+  color: #ff9c9c;
+}
+
+.hakton-app .notes-row-actions svg {
+  width: 14px;
+  height: 14px;
+}
+
+.hakton-app .notes-folder-children {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin-top: 3px;
+}
+
+.hakton-app .notes-folder-drop-hint {
+  padding: 5px 10px;
+  font-size: 11px;
+  color: #70939c;
+  font-style: italic;
+}
+
+.hakton-app .notes-root-zone {
+  min-height: 28px;
+  padding: 2px;
+}
+
+.hakton-app .notes-root-heading {
+  padding: 2px 6px 4px;
+  font-size: 10px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: #7da2ac;
+}
+
+.hakton-app .notes-inline-form {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  width: 100%;
+  padding: 2px;
+}
+
+.hakton-app .notes-inline-form input {
+  flex: 1;
+  min-width: 0;
+  padding: 4px 7px;
+  border-radius: 5px;
+  border: 1px solid #416878;
+  background: rgba(11, 22, 30, 0.94);
+  color: #e6f8f5;
+  font-size: 12px;
+}
+
+.hakton-app .notes-inline-form button {
+  padding: 4px 7px;
+  border-radius: 5px;
+  font-size: 11px;
+}
+
+.notes-confirm-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 220;
+  display: grid;
+  place-items: center;
+  padding: 16px;
+  box-sizing: border-box;
+  background: rgba(6, 12, 18, 0.68);
+}
+
+.notes-confirm-dialog {
+  width: min(380px, calc(100vw - 32px));
+  max-width: 100%;
+  box-sizing: border-box;
+  padding: 18px;
+  border-radius: 12px;
+  border: 1px solid #3c5d6d;
+  background: rgba(19, 35, 45, 0.98);
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.6);
+  color: #e2f5f2;
+  font-family: inherit;
+}
+
+.notes-confirm-dialog h3 {
+  margin: 0 0 8px;
+  font-size: 15px;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+  word-break: break-word;
+  white-space: normal;
+}
+
+.notes-confirm-dialog p {
+  margin: 0 0 14px;
+  font-size: 13px;
+  line-height: 1.45;
+  color: #b5cfd4;
+  overflow-wrap: anywhere;
+  word-break: break-word;
+  white-space: normal;
+}
+
+.notes-confirm-dialog .form-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+.notes-confirm-dialog .form-actions button {
+  padding: 6px 12px;
+  border-radius: 7px;
+  border: 1px solid #355463;
+  background: rgba(24, 46, 59, 0.9);
+  color: #e2f5f2;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.notes-confirm-dialog .form-actions button.danger {
+  border-color: rgba(214, 92, 92, 0.6);
+  background: rgba(145, 39, 44, 0.85);
+  color: #ffe3e3;
+}
+
+/* Floating Resizable / Minimizable Rich-Text Note Editor Window */
+.hakton-app .note-editor-window {
+  position: fixed;
+  display: flex;
+  flex-direction: column;
+  border-radius: 12px;
+  border: 1px solid #355463;
+  background: rgba(18, 33, 43, 0.97);
+  box-shadow: 0 22px 54px rgba(0, 0, 0, 0.58);
+  backdrop-filter: blur(12px);
+  overflow: hidden;
+  color: #e4f7f4;
+}
+
+.hakton-app .note-editor-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 8px 12px;
+  background: rgba(25, 46, 59, 0.95);
+  border-bottom: 1px solid #2e4b59;
+  cursor: move;
+  user-select: none;
+}
+
+.hakton-app .note-editor-title-wrap {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex: 1;
+  min-width: 0;
+}
+
+.hakton-app .note-editor-title-input {
+  flex: 1;
+  min-width: 0;
+  border: 1px solid transparent;
+  border-radius: 6px;
+  background: transparent;
+  color: #eefbf8;
+  font-size: 14px;
+  font-weight: 600;
+  padding: 3px 6px;
+}
+
+.hakton-app .note-editor-title-input:focus {
+  outline: none;
+  border-color: #558899;
+  background: rgba(12, 24, 33, 0.85);
+}
+
+.hakton-app .note-save-badge {
+  font-size: 11px;
+  color: #8bb4bd;
+  white-space: nowrap;
+}
+
+.hakton-app .note-window-controls {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.hakton-app .note-win-btn {
+  width: 26px;
+  height: 26px;
+  padding: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 6px;
+  border: 1px solid #355261;
+  background: rgba(15, 29, 38, 0.85);
+  color: #cbe6e7;
+  font-size: 16px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.hakton-app .note-win-btn:hover {
+  border-color: #7bcab9;
+  color: #adfcf9;
+}
+
+.hakton-app .note-win-btn.close:hover {
+  border-color: #e47d7d;
+  color: #ffb2b2;
+}
+
+.hakton-app .note-format-toolbar {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 4px;
+  padding: 6px 10px;
+  background: rgba(15, 28, 37, 0.96);
+  border-bottom: 1px solid #284250;
+}
+
+.hakton-app .note-toolbar-divider {
+  width: 1px;
+  height: 18px;
+  background: #2f4d5b;
+  margin: 0 4px;
+}
+
+.hakton-app .note-block-dropdown {
+  position: relative;
+}
+
+.hakton-app .note-block-trigger {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 5px 10px;
+  border-radius: 6px;
+  border: 1px solid #314e5d;
+  background: rgba(23, 41, 52, 0.92);
+  color: #e5f6f4;
+  font-size: 12px;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.hakton-app .note-block-trigger:hover {
+  border-color: #7bcab9;
+}
+
+.hakton-app .note-block-menu {
+  position: absolute;
+  top: calc(100% + 4px);
+  left: 0;
+  z-index: 20;
+  min-width: 188px;
+  padding: 6px;
+  border-radius: 10px;
+  border: 1px solid #395a6a;
+  background: #172731;
+  box-shadow: 0 14px 32px rgba(0, 0, 0, 0.55);
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.hakton-app .note-block-option {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  width: 100%;
+  padding: 7px 10px;
+  border: 0;
+  border-radius: 7px;
+  background: transparent;
+  color: #d8efec;
+  text-align: left;
+  cursor: pointer;
+}
+
+.hakton-app .note-block-option:hover,
+.hakton-app .note-block-option.active {
+  background: rgba(45, 79, 94, 0.65);
+  color: #adfcf9;
+}
+
+.hakton-app .note-block-option.is-p {
+  font-size: 13px;
+}
+.hakton-app .note-block-option.is-h1 {
+  font-size: 20px;
+  font-weight: 700;
+}
+.hakton-app .note-block-option.is-h2 {
+  font-size: 17px;
+  font-weight: 600;
+}
+.hakton-app .note-block-option.is-h3 {
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.hakton-app .note-fmt-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 28px;
+  height: 28px;
+  padding: 0 6px;
+  border-radius: 6px;
+  border: 1px solid transparent;
+  background: transparent;
+  color: #cbe2e5;
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.hakton-app .note-fmt-btn:hover {
+  background: rgba(38, 67, 81, 0.72);
+  color: #ffffff;
+}
+
+.hakton-app .note-fmt-btn.active {
+  background: rgba(42, 92, 99, 0.85);
+  border-color: #7bcab9;
+  color: #adfcf9;
+}
+
+.hakton-app .note-fmt-fx {
+  font-family: Georgia, serif;
+  font-style: italic;
+  font-weight: 600;
+}
+
+.hakton-app .note-fmt-clear {
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.hakton-app .note-editor-canvas {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 16px 18px;
+  outline: none;
+  font-size: 14px;
+  line-height: 1.6;
+  color: #e6f6f3;
+  background: rgba(13, 24, 32, 0.92);
+  user-select: text;
+}
+
+.hakton-app .note-editor-canvas:empty::before {
+  content: attr(data-placeholder);
+  color: #62848e;
+  pointer-events: none;
+}
+
+.hakton-app .note-editor-canvas h1 {
+  margin: 0 0 10px;
+  font-size: 24px;
+  font-weight: 700;
+  color: #f4fcfb;
+}
+
+.hakton-app .note-editor-canvas h2 {
+  margin: 8px 0 8px;
+  font-size: 19px;
+  font-weight: 600;
+  color: #e4f8f5;
+}
+
+.hakton-app .note-editor-canvas h3 {
+  margin: 6px 0 6px;
+  font-size: 16px;
+  font-weight: 600;
+  color: #d1eeea;
+}
+
+.hakton-app .note-editor-canvas p {
+  margin: 0 0 8px;
+}
+
+.hakton-app .note-editor-canvas ul,
+.hakton-app .note-editor-canvas ol {
+  margin: 4px 0 10px;
+  padding-left: 22px;
+}
+
+.hakton-app .note-editor-canvas code {
+  padding: 1px 5px;
+  border-radius: 4px;
+  background: rgba(114, 214, 198, 0.14);
+  font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+  font-size: 12.5px;
+  color: #adfcf9;
+}
+
+.hakton-app .note-resize-handle.is-e {
+  position: absolute;
+  top: 40px;
+  right: 0;
+  width: 6px;
+  bottom: 14px;
+  cursor: ew-resize;
+}
+
+.hakton-app .note-resize-handle.is-s {
+  position: absolute;
+  left: 14px;
+  right: 14px;
+  bottom: 0;
+  height: 6px;
+  cursor: ns-resize;
+}
+
+.hakton-app .note-resize-handle.is-se {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  width: 14px;
+  height: 14px;
+  cursor: nwse-resize;
+  background: linear-gradient(135deg, transparent 55%, rgba(123, 202, 185, 0.55) 55%);
+}
+
+/* Minimized Notes Dock Bar */
+.hakton-app .minimized-notes-bar {
+  position: fixed;
+  left: 64px;
+  bottom: 14px;
+  z-index: 48;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  pointer-events: none;
+}
+
+.hakton-app .minimized-note-pill {
+  pointer-events: auto;
+  display: inline-flex;
+  align-items: center;
+  border-radius: 999px;
+  border: 1px solid #3c5f6f;
+  background: rgba(18, 35, 46, 0.94);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+  overflow: hidden;
+}
+
+.hakton-app .minimized-note-restore {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  max-width: 170px;
+  padding: 6px 10px;
+  border: 0;
+  background: transparent;
+  color: #e1f5f2;
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.hakton-app .minimized-note-restore span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.hakton-app .minimized-note-restore:hover {
+  color: #adfcf9;
+}
+
+.hakton-app .minimized-note-close {
+  padding: 6px 9px 6px 4px;
+  border: 0;
+  background: transparent;
+  color: #93b5bd;
+  font-size: 14px;
+  cursor: pointer;
+}
+
+.hakton-app .minimized-note-close:hover {
+  color: #ffb2b2;
+}
+
+/* Canvas Theme Selector inside Grid Settings & Ruler Settings Popover */
+.grid-theme-group {
+  display: inline-flex;
+  border-radius: 999px;
+  border: 1px solid rgba(116, 198, 184, 0.35);
+  background: rgba(15, 31, 41, 0.85);
+  padding: 2px;
+  gap: 2px;
+}
+
+.hakton-app .grid-theme-group button {
+  padding: 2px 9px;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: #96b8c4;
+  font-size: 11px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.hakton-app .grid-theme-group button.active {
+  background: rgba(116, 198, 184, 0.28);
+  color: #adfcf9;
+}
+
+.ruler-settings-popover {
+  position: absolute;
+  top: 76px;
+  right: 54px;
+  width: 228px;
+  background: rgba(11, 23, 31, 0.96);
+  border: 1px solid rgba(116, 198, 184, 0.5);
+  border-radius: 12px;
+  padding: 12px 14px;
+  box-shadow: 0 16px 36px rgba(0, 0, 0, 0.65);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  z-index: 30;
+  pointer-events: auto;
+}
+
+.ruler-mode-group {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 4px;
+}
+
+.hakton-app .ruler-mode-group button {
+  padding: 4px 2px;
+  border-radius: 6px;
+  border: 1px solid rgba(116, 198, 184, 0.3);
+  background: rgba(16, 33, 44, 0.85);
+  color: #9ec0cc;
+  font-size: 11px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.hakton-app .ruler-mode-group button.active {
+  border-color: #74cee0;
+  background: rgba(116, 206, 224, 0.22);
+  color: #eafdff;
+}
+
+.ruler-hint {
+  margin: 0;
+  font-size: 11px;
+  line-height: 1.35;
+  color: #88acb8;
+}
+
+.ruler-mode-desc {
+  margin: 0;
+  font-size: 11px;
+  line-height: 1.35;
+  color: #b7dfe6;
+  padding: 5px 8px;
+  border-radius: 7px;
+  background: rgba(18, 38, 50, 0.72);
+  border: 1px solid rgba(116, 198, 184, 0.22);
+}
+
+/* AOE Shapes Popover beside the right-hand VTT Utilities sidebar */
+.aoe-settings-popover {
+  position: absolute;
+  top: 108px;
+  right: 54px;
+  width: 236px;
+  background: rgba(11, 23, 31, 0.96);
+  border: 1px solid rgba(116, 198, 184, 0.5);
+  border-radius: 12px;
+  padding: 12px 14px;
+  box-shadow: 0 16px 36px rgba(0, 0, 0, 0.65);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  z-index: 30;
+  pointer-events: auto;
+}
+
+.aoe-shape-group {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.hakton-app .aoe-shape-group button {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  padding: 7px 4px;
+  border-radius: 8px;
+  border: 1px solid rgba(116, 198, 184, 0.3);
+  background: rgba(16, 33, 44, 0.85);
+  color: #9ec0cc;
+  font-size: 11px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.hakton-app .aoe-shape-group button.active {
+  border-color: #74cee0;
+  background: rgba(116, 206, 224, 0.22);
+  color: #eafdff;
+}
+
+.aoe-actions-row {
+  display: flex;
+  gap: 6px;
+}
+
+.hakton-app .aoe-actions-row button {
+  flex: 1;
+  padding: 5px 8px;
+  border-radius: 7px;
+  border: 1px solid rgba(214, 92, 92, 0.55);
+  background: rgba(115, 32, 36, 0.45);
+  color: #ffd1d1;
+  font-size: 11px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.grid-sync-view-section {
+  padding-top: 6px;
+  border-top: 1px solid rgba(76, 124, 142, 0.32);
+}
+
+.hakton-app .grid-sync-view-btn {
+  width: 100%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  padding: 7px 10px;
+  border-radius: 8px;
+  border: 1px solid rgba(116, 206, 224, 0.45);
+  background: rgba(20, 48, 62, 0.88);
+  color: #dff9f6;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.hakton-app .grid-sync-view-btn:hover {
+  border-color: #adfcf9;
+  background: rgba(29, 66, 84, 0.96);
+}
+
+.hakton-app .grid-sync-view-btn.synced {
+  border-color: #6be39b;
+  background: rgba(24, 74, 52, 0.9);
+  color: #caffdf;
+}
+
+.canvas-toast {
+  position: absolute;
+  bottom: 42px;
+  right: 16px;
+  z-index: 36;
+  padding: 6px 12px;
+  border-radius: 999px;
+  background: rgba(11, 24, 32, 0.92);
+  border: 1px solid rgba(173, 252, 249, 0.45);
+  color: #e6fbf8;
+  font-size: 12px;
+  font-weight: 600;
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.45);
+  pointer-events: none;
+}
+
+/* DM Direct Token Ownership Popover */
+.token-owner-popover {
+  position: absolute;
+  transform: translateX(-50%);
+  width: 210px;
+  background: rgba(11, 23, 31, 0.96);
+  border: 1px solid rgba(116, 198, 184, 0.5);
+  border-radius: 10px;
+  padding: 8px 10px;
+  box-shadow: 0 14px 32px rgba(0, 0, 0, 0.65);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  z-index: 34;
+  pointer-events: auto;
+}
+
+.token-owner-popover-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 11px;
+  font-weight: 700;
+  color: #adfcf9;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  border-bottom: 1px solid rgba(76, 124, 142, 0.35);
+  padding-bottom: 4px;
+}
+
+.token-owner-options {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  max-height: 180px;
+  overflow-y: auto;
+}
+
+.hakton-app .token-owner-options button {
+  text-align: left;
+  padding: 5px 8px;
+  border-radius: 6px;
+  border: 1px solid transparent;
+  background: rgba(18, 36, 48, 0.72);
+  color: #d6ecef;
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.hakton-app .token-owner-options button:hover {
+  background: rgba(34, 65, 84, 0.9);
+  border-color: rgba(116, 206, 224, 0.45);
+}
+
+.hakton-app .token-owner-options button.active {
+  background: rgba(116, 206, 224, 0.22);
+  border-color: #74cee0;
+  color: #adfcf9;
+  font-weight: 600;
+}
+
+/* Character Sheets Extension Panel & Floating Window */
+.hakton-app .character-sheets-window {
+  width: 308px;
+  max-height: calc(100vh - 110px);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  background: rgba(23, 42, 53, 0.94);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  border: 1px solid #3c5664;
+  border-radius: 12px;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+}
+
+.hakton-app .character-sheets-body {
+  padding: 10px 12px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  overflow-y: auto;
+}
+
+.hakton-app .character-sheet-section {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.hakton-app .character-sheet-subheading {
+  margin: 0;
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: #8fd2c5;
+}
+
+.hakton-app .character-sheet-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.hakton-app .character-sheet-card {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 7px 9px;
+  border-radius: 9px;
+  border: 1px solid rgba(76, 124, 142, 0.35);
+  background: rgba(16, 33, 44, 0.78);
+}
+
+.hakton-app .character-sheet-card.is-active-owner {
+  border-color: rgba(116, 206, 224, 0.55);
+  background: rgba(20, 44, 58, 0.9);
+}
+
+.hakton-app .sheet-avatar {
+  width: 32px;
+  height: 32px;
+  border-radius: 999px;
+  overflow: hidden;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  border: 1px solid rgba(173, 252, 249, 0.45);
+  font-size: 11px;
+  font-weight: 700;
+  color: #081824;
+}
+
+.hakton-app .sheet-avatar img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.hakton-app .character-sheet-meta {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+
+.hakton-app .character-sheet-meta.is-clickable {
+  cursor: pointer;
+}
+
+.hakton-app .character-sheet-meta strong {
+  font-size: 13px;
+  color: #e9fbf8;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.hakton-app .character-sheet-meta small {
+  font-size: 11px;
+  color: #93b5bd;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.hakton-app .character-sheet-actions {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  flex-shrink: 0;
+}
+
+.hakton-app .sheet-add-btn,
+.hakton-app .sheet-open-btn,
+.hakton-app .sheet-del-confirm {
+  padding: 4px 9px;
+  font-size: 11px;
+  border-radius: 6px;
+}
+
+.hakton-app .sheet-del-btn {
+  padding: 4px 5px;
+  border-radius: 6px;
+  border: 1px solid transparent;
+  background: transparent;
+  color: #8fb2bd;
+  cursor: pointer;
+}
+
+.hakton-app .sheet-del-btn:hover {
+  color: #ffb2b2;
+  background: rgba(239, 111, 108, 0.14);
+}
+
+.hakton-app .sheet-unlink-btn {
+  align-self: flex-start;
+  padding: 4px 9px;
+  font-size: 11px;
+  border-radius: 6px;
+  border: 1px solid rgba(116, 198, 184, 0.35);
+  background: transparent;
+  color: #9dc2cc;
+  cursor: pointer;
+}
+
+.hakton-app .sheet-unlink-btn:hover {
+  color: #ffb2b2;
+  border-color: rgba(239, 111, 108, 0.5);
+}
+
+.hakton-app .sheet-empty-hint {
+  margin: 0;
+  font-size: 12px;
+  line-height: 1.4;
+  color: #88acb8;
+}
+
+.hakton-app .sheet-inline-error {
+  margin: 0;
+  padding: 6px 8px;
+  border-radius: 7px;
+  background: rgba(239, 111, 108, 0.16);
+  border: 1px solid rgba(239, 111, 108, 0.45);
+  color: #ffd0ce;
+  font-size: 11px;
+}
+
+.hakton-app .sheet-confirm-box {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 6px 8px;
+  border-radius: 8px;
+  border: 1px solid rgba(239, 111, 108, 0.45);
+  background: rgba(48, 22, 24, 0.65);
+  font-size: 11px;
+  color: #ffd7d4;
+}
+
+.hakton-app .sheet-confirm-box div {
+  display: flex;
+  gap: 4px;
+}
+
+.hakton-app .character-sheet-floating-window {
+  position: fixed;
+  display: flex;
+  flex-direction: column;
+  border-radius: 12px;
+  border: 1px solid #3c5f6f;
+  background: rgba(14, 29, 39, 0.97);
+  box-shadow: 0 22px 54px rgba(0, 0, 0, 0.72);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  overflow: hidden;
+  pointer-events: auto;
+}
+
+.hakton-app .character-sheet-window-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 9px 12px;
+  border-bottom: 1px solid rgba(76, 124, 142, 0.4);
+  background: rgba(10, 22, 30, 0.92);
+  cursor: move;
+  user-select: none;
+}
+
+.hakton-app .character-sheet-window-title {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  min-width: 0;
+  color: #e6faf7;
+}
+
+.hakton-app .character-sheet-window-title strong {
+  font-size: 13px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.hakton-app .character-sheet-owner-pill {
+  padding: 2px 7px;
+  border-radius: 999px;
+  font-size: 10px;
+  font-weight: 600;
+  background: rgba(116, 206, 224, 0.16);
+  border: 1px solid rgba(116, 206, 224, 0.35);
+  color: #adfcf9;
+  white-space: nowrap;
+}
+
+.hakton-app .character-sheet-window-body {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.hakton-app .character-sheet-banner {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  border: 1px solid rgba(76, 124, 142, 0.38);
+  background: rgba(19, 39, 51, 0.85);
+}
+
+.hakton-app .sheet-banner-avatar {
+  width: 52px;
+  height: 52px;
+  border-radius: 999px;
+  overflow: hidden;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  border: 2px solid #74cee0;
+  font-size: 16px;
+  font-weight: 700;
+  color: #081824;
+}
+
+.hakton-app .sheet-banner-avatar img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.hakton-app .character-sheet-banner-info h3 {
+  margin: 0;
+  font-size: 16px;
+  color: #effcf9;
+}
+
+.hakton-app .character-sheet-banner-info p {
+  margin: 2px 0 0;
+  font-size: 12px;
+  color: #9cc0ca;
+}
+
+.hakton-app .character-sheet-placeholder {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  gap: 6px;
+  padding: 20px;
+  border-radius: 10px;
+  border: 1px dashed rgba(116, 198, 184, 0.3);
+  background: rgba(11, 24, 33, 0.55);
+  color: #b7d7de;
+}
+
+.hakton-app .character-sheet-placeholder p {
+  margin: 0;
+  font-size: 13px;
+}
+
+.hakton-app .character-sheet-placeholder small {
+  font-size: 11px;
+  color: #7ea3ae;
+  max-width: 300px;
+}
+
+.hakton-app .minimized-sheets-bar {
+  position: fixed;
+  right: 68px;
+  bottom: 14px;
+  z-index: 48;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  pointer-events: none;
+}
+
+/* Top-Left Combined Toolbar Row (Extension Toolbar + DM Voice Call Bar) */
+.top-left-toolbar-row {
+  position: absolute;
+  top: 12px;
+  left: 12px;
+  z-index: 6;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  pointer-events: none;
+}
+
+.top-left-toolbar-row > * {
+  pointer-events: auto;
+}
+
+.top-left-toolbar-row .extension-toolbar {
+  position: static;
+  top: auto;
+  left: auto;
+}
+
+/* Floating 4-Button Voice & Video Call Toolbar */
+.voice-call-toolbar {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 8px;
+  border-radius: 999px;
+  background: rgba(23, 45, 55, 0.78);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  border: 1px solid rgba(162, 220, 208, 0.3);
+  box-shadow: 0 4px 16px rgba(5, 13, 22, 0.45);
+  z-index: 6;
+}
+
+.voice-call-toolbar.is-player-bottom {
+  position: absolute;
+  left: 50%;
+  bottom: 14px;
+  transform: translateX(-50%);
+}
+
+.hakton-app .voice-call-toolbar .icon-button {
+  width: 30px;
+  height: 30px;
+  border-radius: 999px;
+  color: #d6e7ea;
+}
+
+.hakton-app .voice-call-toolbar .icon-button[aria-pressed='true'] {
+  background: rgba(50, 92, 90, 0.88);
+  color: #adfcf9;
+}
+
+.hakton-app .voice-call-toolbar .icon-button.is-danger {
+  background: rgba(154, 48, 52, 0.85);
+  color: #ffdede;
+}
+
+.hakton-app .voice-call-toolbar .icon-button.is-danger:hover {
+  background: rgba(190, 56, 62, 0.95);
+}
+
+/* Discord-style Split Mic / Camera Device Pickers */
+.voice-split-anchor {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+}
+
+.voice-split-control {
+  display: inline-flex;
+  align-items: center;
+  border-radius: 999px;
+  background: rgba(10, 24, 32, 0.45);
+  border: 1px solid rgba(162, 220, 208, 0.14);
+  padding-right: 2px;
+  transition: border-color 0.15s ease, background 0.15s ease;
+}
+
+.voice-split-control:hover,
+.voice-split-control.is-open {
+  background: rgba(12, 30, 40, 0.72);
+  border-color: rgba(173, 252, 249, 0.34);
+}
+
+.hakton-app .voice-split-chevron {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 20px;
+  height: 28px;
+  padding: 0;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: #a9c7ce;
+  cursor: pointer;
+  transition: color 0.15s ease, background 0.15s ease;
+}
+
+.hakton-app .voice-split-chevron:hover {
+  background: rgba(173, 252, 249, 0.12);
+  color: #adfcf9;
+}
+
+.hakton-app .voice-split-chevron svg {
+  width: 13px;
+  height: 13px;
+  transition: transform 0.16s ease;
+}
+
+.hakton-app .voice-split-chevron.is-open svg {
+  transform: rotate(180deg);
+  color: #adfcf9;
+}
+
+.voice-device-popover {
+  position: absolute;
+  left: 0;
+  min-width: 230px;
+  max-width: 290px;
+  background: rgba(11, 23, 31, 0.96);
+  border: 1px solid rgba(116, 198, 184, 0.42);
+  border-radius: 12px;
+  padding: 8px;
+  box-shadow: 0 14px 32px rgba(0, 0, 0, 0.62);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  z-index: 25;
+}
+
+.voice-call-toolbar.is-dm-top .voice-device-popover {
+  top: calc(100% + 8px);
+}
+
+.voice-call-toolbar.is-player-bottom .voice-device-popover,
+.voice-call-toolbar.is-popout-bottom .voice-device-popover {
+  bottom: calc(100% + 8px);
+}
+
+.voice-call-toolbar.is-popout-bottom {
+  position: relative;
+  align-self: center;
+}
+
+.voice-call-toolbar.is-popout-bottom .voice-device-popover {
+  max-width: min(280px, calc(100vw - 24px));
+}
+
+.voice-call-toolbar.is-popout-bottom .voice-split-anchor:last-of-type .voice-device-popover {
+  left: auto;
+  right: 0;
+}
+
+.voice-device-header {
+  padding: 2px 6px 4px;
+  border-bottom: 1px solid rgba(116, 198, 184, 0.2);
+  font-size: 11px;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: #8eb4be;
+}
+
+.voice-device-list {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  max-height: 210px;
+  overflow-y: auto;
+}
+
+.hakton-app button.voice-device-option {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  width: 100%;
+  padding: 7px 8px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: #d6e7ea;
+  font-size: 12px;
+  text-align: left;
+  cursor: pointer;
+}
+
+.hakton-app button.voice-device-option:hover:not(:disabled) {
+  background: rgba(50, 92, 90, 0.45);
+  color: #ffffff;
+}
+
+.hakton-app button.voice-device-option.is-selected {
+  background: rgba(50, 92, 90, 0.72);
+  color: #adfcf9;
+}
+
+.hakton-app button.voice-device-option:disabled {
+  opacity: 0.6;
+  cursor: wait;
+}
+
+.voice-device-label {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.voice-device-check {
+  flex-shrink: 0;
+  width: 15px;
+  height: 15px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: #adfcf9;
+}
+
+.voice-device-check svg {
+  width: 14px;
+  height: 14px;
+}
+
+.voice-device-error {
+  padding: 4px 6px 2px;
+  border-top: 1px solid rgba(255, 132, 132, 0.22);
+  font-size: 11px;
+  color: #ff9c9c;
+}
+
+.voice-toolbar-error {
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  max-width: min(320px, 82vw);
+  padding: 6px 10px;
+  border-radius: 9px;
+  background: rgba(68, 22, 26, 0.94);
+  border: 1px solid rgba(255, 146, 146, 0.45);
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.48);
+  color: #ffd9d9;
+  font-size: 11px;
+  line-height: 1.3;
+  white-space: normal;
+  z-index: 24;
+}
+
+.voice-call-toolbar.is-dm-top .voice-toolbar-error {
+  top: calc(100% + 8px);
+}
+
+.voice-call-toolbar.is-player-bottom .voice-toolbar-error,
+.voice-call-toolbar.is-popout-bottom .voice-toolbar-error {
+  bottom: calc(100% + 8px);
+}
+
+.hakton-app button.voice-toolbar-error-close {
+  flex-shrink: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font-size: 14px;
+  line-height: 1;
+  padding: 0 2px;
+  cursor: pointer;
+}
+
+/* Opt-In Voice Call Bar inside Players Panel */
+.voice-join-bar {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 8px 10px 10px;
+  border-bottom: 1px solid #2c434f;
+}
+
+.voice-join-btn {
+  width: 100%;
+  padding: 7px 10px;
+  font-size: 12px;
+  font-weight: 600;
+  border-radius: 7px;
+}
+
+.voice-join-active {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  font-size: 11px;
+  color: #a8c7cf;
+}
+
+.voice-status-badge.is-connected {
+  color: #8ce5c9;
+  font-weight: 600;
+}
+
+.voice-join-notice {
+  margin: 0;
+  font-size: 11px;
+  color: #f0cf85;
+}
+
+.voice-join-error {
+  margin: 0;
+  font-size: 11px;
+  color: #f39a9a;
+}
+
+.live-participant-badges {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.voice-roster-badge {
+  font-style: normal;
+  font-size: 9px;
+  font-weight: 700;
+  text-transform: uppercase;
+  padding: 1px 5px;
+  border-radius: 4px;
+  background: rgba(65, 146, 130, 0.35);
+  border: 1px solid rgba(140, 229, 201, 0.4);
+  color: #adfcf9;
+}
+
+.voice-roster-badge.is-cam {
+  background: rgba(58, 124, 165, 0.35);
+  border-color: rgba(120, 185, 225, 0.45);
+}
+
+/* Internet Bridge Status Dot & Toggle */
+.internet-code-group {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.internet-bridge-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #6c848f;
+  flex-shrink: 0;
+}
+
+.internet-bridge-dot.is-ready {
+  background: #5de0a8;
+  box-shadow: 0 0 6px rgba(93, 224, 168, 0.65);
+}
+
+.internet-bridge-dot.is-connecting {
+  background: #f0c054;
+}
+
+.internet-bridge-dot.is-error {
+  background: #ef7474;
+}
+
+.hakton-app button.internet-toggle-btn {
+  padding: 3px 7px;
+  border-radius: 5px;
+  font-size: 10px;
+  font-weight: 700;
+  text-transform: uppercase;
+  border: 1px solid #355463;
+  background: rgba(14, 29, 38, 0.85);
+  color: #93adb7;
+  cursor: pointer;
+}
+
+.hakton-app button.internet-toggle-btn.is-on {
+  border-color: rgba(93, 224, 168, 0.55);
+  color: #9ff5cd;
+  background: rgba(24, 62, 56, 0.85);
+}
+
+.internet-bridge-error {
+  margin: 0;
+  font-size: 11px;
+  color: #f39a9a;
+}
+
+/* Board Notice Retry & Change Code Actions */
+.board-notice-actions {
+  display: flex;
+  justify-content: center;
+  gap: 8px;
+  margin-top: 12px;
+}
+
+.board-notice-actions button {
+  padding: 6px 12px;
+  font-size: 12px;
+  border-radius: 6px;
+}
+
+/* Collapsible Advanced Network Settings Drawer */
+.network-settings-drawer {
+  margin-top: 12px;
+  padding-top: 10px;
+  border-top: 1px solid rgba(85, 128, 146, 0.28);
+  text-align: left;
+}
+
+.network-settings-drawer.is-compact {
+  margin-top: 4px;
+  padding-top: 6px;
+}
+
+.network-settings-toggle {
+  font-size: 11px;
+  color: #97bdc9;
+  padding: 2px 0;
+}
+
+.network-settings-form {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 8px;
+}
+
+.network-settings-hint {
+  margin: 0;
+  font-size: 11px;
+  color: #88a7b2;
+}
+
+.network-settings-form label {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  font-size: 11px;
+  color: #b7d2db;
+}
+
+.network-settings-form input {
+  padding: 6px 8px;
+  font-size: 12px;
+  border-radius: 6px;
+  border: 1px solid #355362;
+  background: #0b1820;
+  color: #e4f4f6;
+}
+
+.network-settings-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+
+.network-settings-form label.network-settings-check {
+  flex-direction: row;
+  align-items: center;
+  gap: 6px;
+}
+
+.network-settings-saved {
+  margin: 0;
+  font-size: 11px;
+  color: #8ce5c9;
+}
+
+.network-settings-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+.network-settings-actions button {
+  padding: 5px 10px;
+  font-size: 11px;
+  border-radius: 6px;
+}
+
+.session-ended-banner {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 12px;
+  margin-bottom: 14px;
+  border-radius: 8px;
+  background: rgba(154, 48, 52, 0.24);
+  border: 1px solid rgba(228, 130, 130, 0.45);
+  color: #f6d5d5;
+  font-size: 13px;
+}
+
+.hakton-app .session-ended-banner button {
+  background: transparent;
+  border: 0;
+  color: inherit;
+  padding: 0 4px;
+  font-size: 16px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+/* Phase 2: Adjustable Floating Video Call Display & Pop-Out Window */
+.video-call-strip {
+  position: absolute;
+  bottom: 14px;
+  right: 16px;
+  z-index: 7;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  max-width: calc(100% - 28px);
+  max-height: calc(100% - 28px);
+  padding: 8px;
+  border-radius: 12px;
+  background: rgba(14, 30, 40, 0.86);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  border: 1px solid rgba(162, 220, 208, 0.28);
+  box-shadow: 0 8px 24px rgba(4, 10, 18, 0.5);
+  pointer-events: auto;
+  user-select: none;
+}
+
+.video-call-strip.is-positioned {
+  right: auto;
+  bottom: auto;
+}
+
+.video-call-strip.is-dragging {
+  box-shadow: 0 14px 34px rgba(4, 10, 18, 0.68);
+  border-color: rgba(173, 252, 249, 0.55);
+}
+
+.video-call-strip.is-collapsed {
+  padding: 0;
+  background: transparent;
+  border: 0;
+  box-shadow: none;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+
+.hakton-app button.video-strip-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 6px 12px;
+  border-radius: 999px;
+  background: rgba(23, 45, 55, 0.84);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  border: 1px solid rgba(162, 220, 208, 0.32);
+  color: #e4f4f6;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  box-shadow: 0 4px 16px rgba(5, 13, 22, 0.45);
+}
+
+.hakton-app button.video-strip-pill:hover {
+  border-color: #adfcf9;
+}
+
+.video-popout-docked-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 6px 4px 10px;
+  border-radius: 999px;
+  background: rgba(23, 45, 55, 0.88);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  border: 1px solid rgba(162, 220, 208, 0.36);
+  box-shadow: 0 4px 16px rgba(5, 13, 22, 0.45);
+}
+
+.hakton-app button.video-popout-focus-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  border: 0;
+  background: transparent;
+  color: #e4f4f6;
+  font-size: 12px;
+  font-weight: 600;
+  padding: 2px 4px;
+  cursor: pointer;
+}
+
+.hakton-app button.video-popout-focus-btn:hover {
+  color: #adfcf9;
+}
+
+.hakton-app .video-popout-docked-pill .icon-button {
+  width: 24px;
+  height: 24px;
+  border-radius: 999px;
+  color: #b7d7de;
+}
+
+.video-strip-resize-handle {
+  position: absolute;
+  width: 14px;
+  height: 14px;
+  z-index: 3;
+  opacity: 0.45;
+  transition: opacity 120ms ease;
+}
+
+.video-call-strip:hover .video-strip-resize-handle {
+  opacity: 0.9;
+}
+
+.video-strip-resize-handle.is-top-left {
+  top: 2px;
+  left: 2px;
+  cursor: nwse-resize;
+  border-top: 2px solid rgba(173, 252, 249, 0.65);
+  border-left: 2px solid rgba(173, 252, 249, 0.65);
+  border-top-left-radius: 6px;
+}
+
+.video-strip-resize-handle.is-bottom-right {
+  right: 2px;
+  bottom: 2px;
+  cursor: nwse-resize;
+  border-right: 2px solid rgba(173, 252, 249, 0.65);
+  border-bottom: 2px solid rgba(173, 252, 249, 0.65);
+  border-bottom-right-radius: 6px;
+}
+
+.video-strip-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 0 2px 0 6px;
+  font-size: 11px;
+  font-weight: 600;
+  color: #b7d7de;
+  cursor: grab;
+}
+
+.video-call-strip.is-dragging .video-strip-header {
+  cursor: grabbing;
+}
+
+.video-strip-title {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  white-space: nowrap;
+}
+
+.video-strip-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+}
+
+.hakton-app .video-strip-header .icon-button,
+.hakton-app button.video-strip-step-btn {
+  width: 22px;
+  height: 22px;
+  border-radius: 6px;
+  color: #b7d7de;
+  padding: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: transparent;
+  border: 0;
+  cursor: pointer;
+}
+
+.hakton-app button.video-strip-step-btn {
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1;
+}
+
+.hakton-app .video-strip-header .icon-button svg {
+  width: 14px;
+  height: 14px;
+}
+
+.hakton-app .video-strip-header .icon-button:hover:not(:disabled),
+.hakton-app button.video-strip-step-btn:hover:not(:disabled) {
+  background: rgba(173, 252, 249, 0.14);
+  color: #adfcf9;
+}
+
+.hakton-app button.video-strip-step-btn:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+
+.video-speaking-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #5b7885;
+  flex-shrink: 0;
+  transition: background 120ms ease, box-shadow 120ms ease;
+}
+
+.video-speaking-dot.is-active {
+  background: #adfcf9;
+  box-shadow: 0 0 8px rgba(173, 252, 249, 0.85);
+}
+
+.video-strip-tiles {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  overflow-x: auto;
+  overflow-y: hidden;
+  scrollbar-width: thin;
+  padding: 2px;
+}
+
+.video-call-strip.is-layout-column .video-strip-tiles {
+  flex-direction: column;
+  align-items: stretch;
+  overflow-x: hidden;
+  overflow-y: auto;
+  max-height: calc(100vh - 140px);
+}
+
+.video-call-strip.is-layout-grid .video-strip-tiles {
+  display: grid;
+  grid-template-columns: repeat(2, var(--video-tile-w, 156px));
+  overflow-x: hidden;
+  overflow-y: auto;
+  max-height: calc(100vh - 140px);
+}
+
+.video-tile {
+  position: relative;
+  flex: 0 0 auto;
+  width: var(--video-tile-w, 156px);
+  height: var(--video-tile-h, 100px);
+  border-radius: 10px;
+  overflow: hidden;
+  background: linear-gradient(155deg, #102437 0%, #091529 100%);
+  border: 1px solid rgba(114, 189, 179, 0.28);
+  transition: border-color 120ms ease, box-shadow 120ms ease;
+}
+
+.video-tile.is-speaking {
+  border-color: #adfcf9;
+  box-shadow: 0 0 0 2px rgba(173, 252, 249, 0.6), 0 0 14px rgba(173, 252, 249, 0.4);
+}
+
+.video-tile-media {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.video-tile-media.is-mirrored {
+  transform: scaleX(-1);
+}
+
+.video-tile-avatar {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.video-tile-avatar span {
+  width: clamp(34px, 26%, 58px);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(58, 124, 165, 0.35);
+  border: 1px solid rgba(173, 252, 249, 0.35);
+  color: #adfcf9;
+  font-size: 14px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+}
+
+.video-tile-overlay {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px;
+  padding: 12px 6px 4px;
+  background: linear-gradient(to top, rgba(6, 13, 22, 0.88) 0%, transparent 100%);
+}
+
+.video-tile-name {
+  font-size: 11px;
+  font-weight: 600;
+  color: #eef8fa;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  min-width: 0;
+}
+
+.video-tile-badges {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  flex-shrink: 0;
+}
+
+.video-tile-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 16px;
+  height: 16px;
+  border-radius: 4px;
+  background: rgba(154, 48, 52, 0.85);
+  color: #ffe5e5;
+}
+
+.video-tile-badge svg {
+  width: 11px;
+  height: 11px;
+}
+
+/* Discord-style Pop-Out Call Window */
+html.hakton-popout-html,
+body.hakton-popout-body,
+.hakton-popout-root {
+  margin: 0;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: radial-gradient(circle at top, #132c3d 0%, #091521 100%);
+  color: #eef8fa;
+  font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+}
+
+.video-popout-shell {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  padding: 10px 12px;
+  gap: 10px;
+  box-sizing: border-box;
+}
+
+.video-popout-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  font-size: 13px;
+  color: #cbe3ea;
+}
+
+.hakton-popout-body .video-popout-header .icon-button {
+  width: 28px;
+  height: 28px;
+  border-radius: 8px;
+  border: 0;
+  background: rgba(24, 48, 60, 0.72);
+  color: #c5e0e6;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+
+.hakton-popout-body .video-popout-header .icon-button:hover {
+  background: rgba(50, 92, 90, 0.78);
+  color: #adfcf9;
+}
+
+.hakton-popout-body .video-popout-header .icon-button[aria-pressed='true'] {
+  background: rgba(50, 92, 90, 0.92);
+  color: #adfcf9;
+}
+
+.video-popout-grid {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: repeat(var(--popout-cols, 2), minmax(0, 1fr));
+  grid-auto-rows: minmax(0, 1fr);
+  gap: 10px;
+  align-items: stretch;
+  justify-items: stretch;
+}
+
+.video-popout-grid .video-tile {
+  width: 100%;
+  height: 100%;
+  min-width: 0;
+  min-height: 0;
+}
+
+.video-popout-grid .video-tile-avatar span {
+  width: 64px;
+  height: 64px;
+  font-size: 20px;
+}
+
+.video-popout-footer {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.hakton-popout-body .voice-call-toolbar .icon-button {
+  border: 0;
+  background: transparent;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  cursor: pointer;
+}
+
+.hakton-popout-body .voice-call-toolbar .icon-button:hover:not(:disabled) {
+  background: rgba(173, 252, 249, 0.14);
+}
+
+@media (max-width: 900px) {
+  .video-call-strip:not(.is-positioned) {
+    max-width: calc(100vw - 32px);
+    bottom: 58px;
+    right: 12px;
+  }
+}
+
+
+
+

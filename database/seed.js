@@ -1,6 +1,12 @@
-/** Seeds a default campaign/map/token so a fresh install renders something. */
-export function seedIfEmpty(repos) {
-  if (repos.maps.first()) return;
-  const map = repos.maps.createWithCampaign('First Campaign', 'Starter Map');
-  repos.tokens.upsert({ id: 'tok-demo-1', mapId: map.id, label: 'Hero', x: 140, y: 140 });
+/**
+ * Pre-installed demo characters have been removed so players and DMs create
+ * sheets explicitly from Character Tokens on the board.
+ */
+export const DEMO_CHARACTERS = Object.freeze([]);
+
+/**
+ * Preserved as a lifecycle hook for DB initialization without seeding preset rows.
+ */
+export async function seedIfEmpty() {
+  // Intentionally empty: no pre-installed campaigns or demo character sheets.
 }
